@@ -386,6 +386,16 @@ namespace Infrastructure.Migrations
                             IsDeleted = false,
                             Name = "Refund",
                             UpdatedOn = new DateTimeOffset(new DateTime(2026, 6, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = "00000000-0000-0000-0002-000000000005",
+                            Code = "livestock",
+                            CreatedOn = new DateTimeOffset(new DateTime(2026, 6, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Analytics pages for the Frappe livestock app",
+                            IsDeleted = false,
+                            Name = "Livestock",
+                            UpdatedOn = new DateTimeOffset(new DateTime(2026, 6, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         });
                 });
 
@@ -447,6 +457,15 @@ namespace Infrastructure.Migrations
                             Description = "Service pages bundle",
                             IsDeleted = false,
                             Name = "Service",
+                            UpdatedOn = new DateTimeOffset(new DateTime(2026, 6, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = "00000000-0000-0000-0002-000000000103",
+                            CreatedOn = new DateTimeOffset(new DateTime(2026, 6, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Analytics pages for the Frappe livestock app",
+                            IsDeleted = false,
+                            Name = "Livestock",
                             UpdatedOn = new DateTimeOffset(new DateTime(2026, 6, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         });
                 });
@@ -527,6 +546,14 @@ namespace Infrastructure.Migrations
                             CreatedOn = new DateTimeOffset(new DateTime(2026, 6, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             FeatureId = "00000000-0000-0000-0002-000000000003",
                             RecipeId = "00000000-0000-0000-0002-000000000102",
+                            UpdatedOn = new DateTimeOffset(new DateTime(2026, 6, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = "00000000-0000-0000-0002-000000000206",
+                            CreatedOn = new DateTimeOffset(new DateTime(2026, 6, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            FeatureId = "00000000-0000-0000-0002-000000000005",
+                            RecipeId = "00000000-0000-0000-0002-000000000103",
                             UpdatedOn = new DateTimeOffset(new DateTime(2026, 6, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         });
                 });

@@ -51,6 +51,7 @@ public class RecipeFeatureEntity : IEntityTypeConfiguration<RecipeFeature>
         var retailRecipeId = Guid.Parse("00000000-0000-0000-0002-000000000100");
         var refundRecipeId = Guid.Parse("00000000-0000-0000-0002-000000000101");
         var serviceRecipeId = Guid.Parse("00000000-0000-0000-0002-000000000102");
+        var livestockRecipeId = Guid.Parse("00000000-0000-0000-0002-000000000103");
 
         builder.HasData(
             new RecipeFeature { Id = Guid.Parse("00000000-0000-0000-0002-000000000200"), RecipeId = retailRecipeId, FeatureId = Guid.Parse("00000000-0000-0000-0002-000000000001"), CreatedOn = seedDate, UpdatedOn = seedDate },
@@ -58,7 +59,8 @@ public class RecipeFeatureEntity : IEntityTypeConfiguration<RecipeFeature>
             new RecipeFeature { Id = Guid.Parse("00000000-0000-0000-0002-000000000202"), RecipeId = retailRecipeId, FeatureId = Guid.Parse("00000000-0000-0000-0002-000000000003"), CreatedOn = seedDate, UpdatedOn = seedDate },
             new RecipeFeature { Id = Guid.Parse("00000000-0000-0000-0002-000000000203"), RecipeId = refundRecipeId, FeatureId = Guid.Parse("00000000-0000-0000-0002-000000000004"), CreatedOn = seedDate, UpdatedOn = seedDate },
             new RecipeFeature { Id = Guid.Parse("00000000-0000-0000-0002-000000000204"), RecipeId = serviceRecipeId, FeatureId = Guid.Parse("00000000-0000-0000-0002-000000000001"), CreatedOn = seedDate, UpdatedOn = seedDate },
-            new RecipeFeature { Id = Guid.Parse("00000000-0000-0000-0002-000000000205"), RecipeId = serviceRecipeId, FeatureId = Guid.Parse("00000000-0000-0000-0002-000000000003"), CreatedOn = seedDate, UpdatedOn = seedDate }
+            new RecipeFeature { Id = Guid.Parse("00000000-0000-0000-0002-000000000205"), RecipeId = serviceRecipeId, FeatureId = Guid.Parse("00000000-0000-0000-0002-000000000003"), CreatedOn = seedDate, UpdatedOn = seedDate },
+            new RecipeFeature { Id = Guid.Parse("00000000-0000-0000-0002-000000000206"), RecipeId = livestockRecipeId, FeatureId = Guid.Parse("00000000-0000-0000-0002-000000000005"), CreatedOn = seedDate, UpdatedOn = seedDate }
         );
     }
 }

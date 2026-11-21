@@ -39,7 +39,8 @@ public class RecipeEntity : IEntityTypeConfiguration<Recipe>
         builder.HasData(
             new Recipe { Id = Guid.Parse("00000000-0000-0000-0002-000000000100"), Name = "Retail", Description = "Retail pages bundle", CreatedOn = seedDate, UpdatedOn = seedDate },
             new Recipe { Id = Guid.Parse("00000000-0000-0000-0002-000000000101"), Name = "Refund", Description = "Refund pages", CreatedOn = seedDate, UpdatedOn = seedDate },
-            new Recipe { Id = Guid.Parse("00000000-0000-0000-0002-000000000102"), Name = "Service", Description = "Service pages bundle", CreatedOn = seedDate, UpdatedOn = seedDate }
+            new Recipe { Id = Guid.Parse("00000000-0000-0000-0002-000000000102"), Name = "Service", Description = "Service pages bundle", CreatedOn = seedDate, UpdatedOn = seedDate },
+            new Recipe { Id = Guid.Parse("00000000-0000-0000-0002-000000000103"), Name = "Livestock", Description = "Analytics pages for the Frappe livestock app", CreatedOn = seedDate, UpdatedOn = seedDate }
         );
     }
 }

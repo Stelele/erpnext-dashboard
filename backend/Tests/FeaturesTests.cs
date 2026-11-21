@@ -30,9 +30,11 @@ public class FeaturesTests : IClassFixture<IntegrationTestFactory>
         Assert.Contains(db.Features, f => f.Code == "stock");
         Assert.Contains(db.Features, f => f.Code == "expense");
         Assert.Contains(db.Features, f => f.Code == "refund");
+        Assert.Contains(db.Features, f => f.Code == "livestock");
         Assert.Contains(db.Recipes, r => r.Name == "Retail");
         Assert.Contains(db.Recipes, r => r.Name == "Refund");
         Assert.Contains(db.Recipes, r => r.Name == "Service");
+        Assert.Contains(db.Recipes, r => r.Name == "Livestock");
         var retailRecipeId = db.Recipes.Single(r => r.Name == "Retail").Id;
         var refundRecipeId = db.Recipes.Single(r => r.Name == "Refund").Id;
         var serviceRecipeId = db.Recipes.Single(r => r.Name == "Service").Id;
