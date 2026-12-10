@@ -54,6 +54,7 @@ public class IntegrationTestFactory : WebApplicationFactory<Program>
                     "read:companies", "create:companies", "update:companies", "delete:companies",
                     "read:sites", "create:sites", "update:sites", "delete:sites",
                     "read:expenses", "create:expenses", "update:expenses", "delete:expenses",
+                    "read:features", "manage:features",
                 };
 
                 foreach (var permission in permissions)
@@ -150,6 +151,7 @@ public class IntegrationTestFactory : WebApplicationFactory<Program>
         db.Sessions.RemoveRange(db.Sessions);
         db.CompanyExpenseMappings.RemoveRange(db.CompanyExpenseMappings);
         db.CompanySettings.RemoveRange(db.CompanySettings);
+        db.CompanyRecipes.RemoveRange(db.CompanyRecipes);
         db.Companies.RemoveRange(db.Companies);
         db.Sites.RemoveRange(db.Sites);
         db.Users.RemoveRange(db.Users);

@@ -168,6 +168,46 @@ export const useAuthStore = defineStore("authStore", () => {
     }
   }
 
+  async function ensureCompaniesLoaded(): Promise<void> {
+    if (!accessToken.value || companies.value.length > 0) {
+      return;
+    }
+    companies.value = await CachedApiClient.getInstance().getUserCompanies();
+    // Restore the persisted selection BEFORE the router guard resolves
+    // features: on a full page load the guard runs before
+    // AuthStore.update(), and hasFeature() must check the company the
+    // user actually selected, not the list default.
+    const persisted = safeGetItem(SELECTED_COMPANY_KEY);
+    if (
+      !selectedCompany.value &&
+      persisted &&
+      companies.value.some((c) => c.name === persisted)
+    ) {
+      selectedCompany.value = persisted;
+    }
+  }
+
+  // Re-fetch companies + their effective features from the server (bypassing
+  // the Dexie cache) and keep the cache warm. Called on company switch so
+  // live recipe edits propagate without a full page reload.
+  async function refreshCompanies(): Promise<void> {
+    if (!accessToken.value) return;
+    const api = await ApiSingleton.getInstance();
+    const { data, error } = await api.GET("/companies", {});
+    if (error || !data) {
+      console.error("Failed to refresh companies:", error);
+      return;
+    }
+    companies.value = data as typeof companies.value;
+    try {
+      const db = getCacheDB();
+      await db.companies.clear();
+      await db.companies.bulkPut(data as never);
+    } catch (cacheError) {
+      console.error("Failed to persist companies cache:", cacheError);
+    }
+  }
+
   async function triggerLogout() {
     if (_loggingOut) return;
     _loggingOut = true;
@@ -208,6 +248,10 @@ export const useAuthStore = defineStore("authStore", () => {
       ]);
     }
 
+    // Pick up live recipe edits: re-derive each company's effective features
+    // before the per-company data refresh renders.
+    await refreshCompanies();
+
     try {
       await onDataRefresh();
     } catch (error) {
@@ -231,6 +275,8 @@ export const useAuthStore = defineStore("authStore", () => {
     accessToken,
     selectedCompany,
     update,
+    ensureCompaniesLoaded,
+    refreshCompanies,
     switchCompany,
     login,
     triggerLogout,
