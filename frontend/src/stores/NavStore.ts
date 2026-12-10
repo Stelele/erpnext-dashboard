@@ -15,6 +15,7 @@ const NAV_REGISTRY: NavRegistryItem[] = [
   { label: "Sales", icon: "i-lucide-shopping-cart", to: "/sales", feature: FEATURES.sales },
   { label: "Stock", icon: "i-lucide-package", to: "/stock", feature: FEATURES.stock },
   { label: "Expenses", icon: "i-lucide-receipt", to: "/expenses", feature: FEATURES.expense },
+  { label: "Refunds", icon: "i-lucide-undo-2", to: "/refunds", feature: FEATURES.refund },
 ];
 
 export const useNavStore = defineStore("navStore", () => {

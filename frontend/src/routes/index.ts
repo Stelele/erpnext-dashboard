@@ -9,6 +9,7 @@ const OverviewView = () => import("@/views/OverviewView.vue");
 const ExpensesView = () => import("@/views/ExpensesView.vue");
 const SalesView = () => import("@/views/SalesView.vue");
 const StockView = () => import("@/views/StockView.vue");
+const RefundsView = () => import("@/views/RefundsView.vue");
 
 export const router = createRouter({
   routes: [
@@ -52,6 +53,13 @@ export const router = createRouter({
       beforeEnter: authGuard,
       meta: { feature: FEATURES.stock },
       component: StockView,
+    },
+    {
+      path: "/refunds",
+      name: "Refunds",
+      beforeEnter: authGuard,
+      meta: { feature: FEATURES.refund },
+      component: RefundsView,
     },
     {
       path: "/:pathMatch(.*)*",
