@@ -1,7 +1,9 @@
-using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
+using Application.DTOs;
 using Application.Requests;
+using Infrastructure.Models;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace Tests;
@@ -27,21 +29,28 @@ public class CachingTests : IClassFixture<IntegrationTestFactory>
         await ResetAsync();
         var companyId = await CreateCompanyAsync("CachedCo");
 
-        var sw1 = Stopwatch.StartNew();
         var resp1 = await _client.GetAsync($"/companies/{companyId}");
-        sw1.Stop();
         Assert.Equal(HttpStatusCode.OK, resp1.StatusCode);
 
         var cache = _factory.Services.GetRequiredService<IMemoryCache>();
         var cacheKey = $"company:{EmptyGuid}:{companyId}";
         Assert.True(cache.TryGetValue(cacheKey, out _), "Cache key should exist after first call");
 
-        var sw2 = Stopwatch.StartNew();
+        // Rename the company behind the cache's back (direct DB write, no
+        // invalidation). A cached second call still returns the old name;
+        // an uncached one would read the new name from the database.
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<DashboardDbContext>();
+            var company = await db.Companies.SingleAsync(c => c.Id == companyId);
+            company.Name = "RenamedBehindCache";
+            await db.SaveChangesAsync();
+        }
+
         var resp2 = await _client.GetAsync($"/companies/{companyId}");
-        sw2.Stop();
         Assert.Equal(HttpStatusCode.OK, resp2.StatusCode);
-        Assert.True(sw2.ElapsedMilliseconds <= sw1.ElapsedMilliseconds,
-            "Second call should not be slower than first call");
+        var body2 = await resp2.Content.ReadFromJsonAsync<CompanyResponse>();
+        Assert.Equal("CachedCo", body2!.Name);
     }
 
     [Fact]

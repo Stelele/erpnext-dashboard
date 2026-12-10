@@ -1,0 +1,53 @@
+name: Tests
+
+# Runs the same checks the deploy pipeline gates on, before merge, so a red
+# test can never land on master and leave a half-finished deploy behind.
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore
+        working-directory: backend
+        run: dotnet restore
+      - name: Build
+        working-directory: backend
+        run: dotnet build --configuration Release --no-restore
+      - name: Run tests
+        working-directory: backend
+        run: dotnet test --configuration Release --no-build
+        env:
+          R2__AccountId: "00000000000000000000000000000000"
+          R2__AccessKeyId: "dummy"
+          R2__SecretAccessKey: "dummy"
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # npm install (not npm ci) to match the deploy job: package-lock.json
+      # is currently out of sync with package.json, which npm ci rejects.
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm install
+      - name: Type-check and build
+        working-directory: frontend
+        run: npm run build:test
