@@ -63,6 +63,8 @@ export interface PurchaseInvoiceItem {
   qty: number;
   rate: number;
   amount: number;
+  /** The batch a livestock purchase row was charged to (ERPNext's row Project). */
+  project?: string | null;
 }
 
 export interface PurchaseInvoiceResponse {
@@ -71,6 +73,10 @@ export interface PurchaseInvoiceResponse {
     supplier: string;
     posting_date: string;
     grand_total: number;
+    /** The supplier's invoice number. */
+    bill_no?: string | null;
+    /** 1 when frappe_livestock created this purchase; absent on sites without the app. */
+    livestock_purchase?: 0 | 1;
     items: PurchaseInvoiceItem[];
   };
 }

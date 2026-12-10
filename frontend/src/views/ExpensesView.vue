@@ -64,7 +64,14 @@
                             <strong>{{ pendingCancel?.id }}</strong
                             >?
                         </p>
-                        <p v-if="pendingCancel?.type === 'Order'" class="text-sm text-[var(--ui-text)]">
+                        <p v-if="pendingCancelLivestock" class="text-sm text-[var(--ui-text)]">
+                            This is a livestock purchase: its Purchase Order, Purchase Receipt,
+                            Purchase Invoice and Payment Entry are cancelled, and a batch its
+                            chicks started is cancelled with them (only while that batch has no
+                            activity).
+                            <strong>This action cannot be reversed.</strong>
+                        </p>
+                        <p v-else-if="pendingCancel?.type === 'Order'" class="text-sm text-[var(--ui-text)]">
                             This will cancel all linked documents: Purchase
                             Order, Purchase Receipt, Purchase Invoice, and
                             Payment Entry.
@@ -129,6 +136,22 @@
                     />
                 </template>
             </UModal>
+            <UModal
+                :open="openAmendLivestock"
+                title="Amend Livestock Purchase"
+                :dismissible="false"
+                :ui="{ content: 'sm:max-w-3xl' }"
+                @update:open="(v: boolean) => { if (!amendLivestockBusy) openAmendLivestock = v; }"
+            >
+                <template #body>
+                    <LivestockPurchaseForm
+                        v-if="amendLivestockData"
+                        :amend="amendLivestockData"
+                        @done="onLivestockAmended"
+                        @update:busy="amendLivestockBusy = $event"
+                    />
+                </template>
+            </UModal>
         </div>
         <CardDoughnutChart
             title="Orders By Suppliers"
@@ -163,13 +186,22 @@ import type { UniqueExpense } from "@/components/BulkExpenseUploadButton.vue";
 import BulkExpensePreview from "@/components/BulkExpensePreview.vue";
 import ExpenseForm from "@/components/ExpenseForm.vue";
 import PurchaseForm from "@/components/PurchaseForm.vue";
+import LivestockPurchaseForm, { type LivestockPurchaseAmend } from "@/components/livestock/LivestockPurchaseForm.vue";
 import { ErpNextService } from "@/services/ErpNextService";
+import { LivestockService } from "@/services/LivestockService";
+import { extractFrappeMessage } from "@/utils/FrappeError";
+import type { LivestockPurchaseResult } from "@/types/Livestock";
 
 const open = ref(false);
 const openBulkUpload = ref(false);
 const openBulkPreview = ref(false);
 const openCancelConfirm = ref(false);
 const pendingCancel = ref<Payment | null>(null);
+// Set when the purchase being cancelled was made by frappe_livestock: it has its own cancel.
+const pendingCancelLivestock = ref(false);
+const openAmendLivestock = ref(false);
+const amendLivestockData = ref<LivestockPurchaseAmend | null>(null);
+const amendLivestockBusy = ref(false);
 const cancelLoading = ref(false);
 const expenseLoading = ref(false);
 const bulkLoading = ref(false);
@@ -287,9 +319,24 @@ function onError(error: string) {
     });
 }
 
-function onCancelPurchase(payment: Payment) {
+async function onCancelPurchase(payment: Payment) {
+    pendingCancelLivestock.value = false;
+    if (payment.type === "Order") {
+        const pi = await erpnext.getPurchaseInvoice(payment.id);
+        pendingCancelLivestock.value = pi?.data.livestock_purchase === 1;
+    }
     pendingCancel.value = payment;
     openCancelConfirm.value = true;
+}
+
+async function cancelLivestockPurchase(purchaseInvoice: string): Promise<boolean> {
+    try {
+        await new LivestockService().cancelPurchase(purchaseInvoice);
+        return true;
+    } catch (err) {
+        toast.add({ title: extractFrappeMessage(err), color: "error" });
+        return false;
+    }
 }
 
 async function confirmCancel() {
@@ -299,7 +346,9 @@ async function confirmCancel() {
     const isExpense = pendingCancel.value.type === "Expense";
     const result = isExpense
         ? await erpnext.cancelExpenseJournalEntry(pendingCancel.value.id)
-        : await erpnext.cancelFullPurchase(pendingCancel.value.id);
+        : pendingCancelLivestock.value
+          ? await cancelLivestockPurchase(pendingCancel.value.id)
+          : await erpnext.cancelFullPurchase(pendingCancel.value.id);
 
     const label = isExpense ? "Expense" : "Purchase";
 
@@ -329,6 +378,24 @@ async function onAmendExpense(payment: Payment) {
     }
 
     const pi = piResponse.data;
+    if (pi.livestock_purchase === 1) {
+      // awesome_dashboard's amend would rebuild the chain without its batch links
+      amendLivestockData.value = {
+        purchaseInvoice: pi.name,
+        supplier: pi.supplier,
+        invoiceNumber: pi.bill_no ?? "",
+        invoiceDate: pi.posting_date,
+        items: pi.items.map((item) => ({
+          item_code: item.item_code,
+          qty: item.qty,
+          // ERPNext returns currency floats like 0.8500000238; send back what was typed
+          rate: Math.round(item.rate * 1e6) / 1e6,
+          batch: item.project ?? null,
+        })),
+      };
+      openAmendLivestock.value = true;
+      return;
+    }
     amendOrderData.value = {
       id: payment.id,
       supplier: pi.supplier,
@@ -371,6 +438,13 @@ async function onAmendExpense(payment: Payment) {
     date: payment.date,
   };
   openAmendExpense.value = true;
+}
+
+function onLivestockAmended(result: LivestockPurchaseResult) {
+  openAmendLivestock.value = false;
+  amendLivestockData.value = null;
+  dataStore.update();
+  toast.add({ title: `Purchase amended: PI ${result.purchase_invoice}`, color: "success" });
 }
 
 async function onAmendSubmit(expense: Expense) {

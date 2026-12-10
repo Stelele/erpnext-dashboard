@@ -3,6 +3,26 @@ import axios from "axios";
 export interface FrappeErrorData {
     exception?: unknown;
     message?: unknown;
+    _server_messages?: unknown;
+}
+
+/** The first message `frappe.throw` queued, as plain text. */
+function firstServerMessage(raw: unknown): string | undefined {
+    if (typeof raw !== "string") return undefined;
+    try {
+        const messages: unknown = JSON.parse(raw);
+        if (!Array.isArray(messages) || typeof messages[0] !== "string") return undefined;
+        const first: unknown = JSON.parse(messages[0]);
+        const text =
+            typeof first === "object" && first !== null && "message" in first
+                ? (first as { message: unknown }).message
+                : first;
+        if (typeof text !== "string") return undefined;
+        const doc = new DOMParser().parseFromString(text, "text/html");
+        return doc.body.textContent?.trim() || undefined;
+    } catch {
+        return undefined;
+    }
 }
 
 export function extractFrappeMessage(err: unknown): string {
@@ -11,6 +31,9 @@ export function extractFrappeMessage(err: unknown): string {
         if (data?.message && typeof data.message === "string") {
             return data.message;
         }
+        // frappe.throw puts the sentence meant for people here.
+        const serverMessage = firstServerMessage(data?._server_messages);
+        if (serverMessage) return serverMessage;
         // Frappe often sets message to a generic "Internal Server Error"
         // while exception holds the real reason; this must beat the generic
         // axios message ("Request failed with status code N"), which is

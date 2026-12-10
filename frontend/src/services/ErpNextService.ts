@@ -73,19 +73,25 @@ export interface PurchaseResult {
   payment_entry: string;
 }
 
+/** An axios client for the current company's ERPNext site, authenticated and retrying reads. */
+export function createErpNextClient(): AxiosInstance {
+  const authStore = useAuthStore();
+  const instance = axios.create();
+  instance.interceptors.request.use((config) => {
+    config.baseURL = authStore.url;
+    config.headers.Authorization = `token ${authStore.token}`;
+    return config;
+  });
+  retryReads(instance);
+  return instance;
+}
+
 export class ErpNextService {
   private instance: AxiosInstance;
   public packSizeMap?: PackSizeEntry[] | null;
 
   public constructor() {
-    const authStore = useAuthStore();
-    this.instance = axios.create();
-    this.instance.interceptors.request.use((config) => {
-      config.baseURL = authStore.url;
-      config.headers.Authorization = `token ${authStore.token}`;
-      return config;
-    });
-    retryReads(this.instance);
+    this.instance = createErpNextClient();
   }
 
   public static async getCompanyLogo(

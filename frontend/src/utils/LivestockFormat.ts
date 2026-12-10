@@ -1,0 +1,50 @@
+import moment from "moment";
+import type { ChangeDirection } from "@/components/NumberCard.vue";
+import type { CardFigure } from "@/types/Livestock";
+
+/** A card's figure for `NumberCard`: `null` becomes NaN, which the card shows as "–". */
+export function cardValue(figure: CardFigure): number {
+  return figure.value ?? NaN;
+}
+
+/** Trend arrow from a figure and its previous-range value; none when either is missing. */
+export function cardTrend(figure: CardFigure): { direction?: ChangeDirection; percentChange?: number } {
+  const { value, prev } = figure;
+  if (value === null || prev === null) return {};
+  if (prev === 0) {
+    return value === 0 ? { direction: "flat", percentChange: 0 } : {};
+  }
+  const change = ((value - prev) / Math.abs(prev)) * 100;
+  return {
+    direction: change > 0 ? "up" : change < 0 ? "down" : "flat",
+    percentChange: Math.round(Math.abs(change) * 10) / 10,
+  };
+}
+
+export function shortDate(iso: string | null): string {
+  return iso ? moment(iso).format("DD MMM YY") : "–";
+}
+
+/** Bucket key → axis label for the grouping the chart was asked for. */
+export function bucketLabel(iso: string, grouping: string): string {
+  if (grouping === "month") return moment(iso).format("MMM YY");
+  if (grouping === "quarter") return `Q${moment(iso).quarter()} ${moment(iso).format("YY")}`;
+  return moment(iso).format("DD MMM");
+}
+
+/** A fresh idempotency key for one write action (the API books a repeated key once). */
+export function newActionKey(action: string): string {
+  return `${action}-${crypto.randomUUID()}`;
+}
+
+/** "Move to Grow House", or "Move to selling" for the last move. */
+export function moveLabel(to: string): string {
+  return to === "Selling" ? "Move to selling" : `Move to ${to}`;
+}
+
+export function statusColor(status: string): "primary" | "success" | "neutral" | "error" {
+  if (status === "Growing") return "primary";
+  if (status === "Selling") return "success";
+  if (status === "Cancelled") return "error";
+  return "neutral";
+}
