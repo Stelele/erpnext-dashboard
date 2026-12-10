@@ -34,7 +34,12 @@ export function bucketLabel(iso: string, grouping: string): string {
 
 /** A fresh idempotency key for one write action (the API books a repeated key once). */
 export function newActionKey(action: string): string {
-  return `${action}-${crypto.randomUUID()}`;
+  // randomUUID exists only in secure contexts (HTTPS, localhost); a LAN address over HTTP lacks it
+  const id =
+    typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Array.from(crypto.getRandomValues(new Uint32Array(3)), (n) => n.toString(36)).join("")}`;
+  return `${action}-${id}`;
 }
 
 /** "Move to Grow House", or "Move to selling" for the last move. */

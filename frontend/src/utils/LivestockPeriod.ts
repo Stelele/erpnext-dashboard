@@ -10,7 +10,7 @@ export function livestockRange(period: Period): DateRange {
 
 /** The range before the selected one, for trend arrows; `null` when the period has none. */
 export function livestockPrevRange(period: Period): DateRange | null {
-  const prev = getPreviousPeriod(period) as Period | undefined;
+  const prev = getPreviousPeriod(period);
   return prev ? livestockRange(prev) : null;
 }
 

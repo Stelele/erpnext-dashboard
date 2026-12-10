@@ -268,8 +268,9 @@ const confirming = ref(false);
 const busy = ref(false);
 const submitError = ref<string | null>(null);
 const createSupplierOpen = ref(false);
-// One key for this purchase: a retry after a lost response books it once.
-const key = newActionKey(props.amend ? "amend-purchase" : "livestock-purchase");
+// One key for this purchase: a retry after a lost response books it once. A failed attempt stores
+// nothing, so resubmitting with the same key is safe; a booked one takes a fresh key for the next.
+let key = newActionKey(props.amend ? "amend-purchase" : "livestock-purchase");
 
 watch(busy, (v) => emit("update:busy", v));
 
@@ -388,6 +389,7 @@ async function submit() {
         const result = props.amend
             ? await livestock.amendPurchase(props.amend.purchaseInvoice, payload(), key)
             : await livestock.createPurchase(payload(), key);
+        key = newActionKey(props.amend ? "amend-purchase" : "livestock-purchase");
         emit("done", result);
     } catch (err) {
         submitError.value = extractFrappeMessage(err);

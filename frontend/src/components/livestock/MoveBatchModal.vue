@@ -152,7 +152,8 @@ const saving = ref(false);
 const error = ref<string | null>(null);
 const key = ref(newActionKey("confirm-move"));
 
-const title = computed(() => `Move ${props.batch} to ${props.to}`);
+// the preview is what will be booked; `to` is the row as last loaded
+const title = computed(() => `Move ${props.batch} to ${preview.value?.to_stage ?? props.to}`);
 
 const valid = computed(() => {
     if (!preview.value || !postingDate.value || postingDate.value > today) return false;

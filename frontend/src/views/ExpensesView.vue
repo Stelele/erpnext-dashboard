@@ -323,19 +323,24 @@ async function onCancelPurchase(payment: Payment) {
     pendingCancelLivestock.value = false;
     if (payment.type === "Order") {
         const pi = await erpnext.getPurchaseInvoice(payment.id);
-        pendingCancelLivestock.value = pi?.data.livestock_purchase === 1;
+        if (!pi?.data) {
+            // without the invoice we can't tell a livestock purchase, whose cancel differs
+            toast.add({ title: `Could not load purchase ${payment.id}`, color: "error" });
+            return;
+        }
+        pendingCancelLivestock.value = pi.data.livestock_purchase === 1;
     }
     pendingCancel.value = payment;
     openCancelConfirm.value = true;
 }
 
-async function cancelLivestockPurchase(purchaseInvoice: string): Promise<boolean> {
+/** Cancels a frappe_livestock purchase; returns the server's reason when it refuses, else null. */
+async function cancelLivestockPurchase(purchaseInvoice: string): Promise<string | null> {
     try {
         await new LivestockService().cancelPurchase(purchaseInvoice);
-        return true;
+        return null;
     } catch (err) {
-        toast.add({ title: extractFrappeMessage(err), color: "error" });
-        return false;
+        return extractFrappeMessage(err);
     }
 }
 
@@ -344,13 +349,18 @@ async function confirmCancel() {
     cancelLoading.value = true;
 
     const isExpense = pendingCancel.value.type === "Expense";
-    const result = isExpense
-        ? await erpnext.cancelExpenseJournalEntry(pendingCancel.value.id)
-        : pendingCancelLivestock.value
-          ? await cancelLivestockPurchase(pendingCancel.value.id)
-          : await erpnext.cancelFullPurchase(pendingCancel.value.id);
-
     const label = isExpense ? "Expense" : "Purchase";
+    let result: boolean;
+    let failure = `Failed to cancel ${label.toLowerCase()} ${pendingCancel.value.id}`;
+    if (isExpense) {
+        result = !!(await erpnext.cancelExpenseJournalEntry(pendingCancel.value.id));
+    } else if (pendingCancelLivestock.value) {
+        const refusal = await cancelLivestockPurchase(pendingCancel.value.id);
+        result = refusal === null;
+        failure = refusal ?? failure;
+    } else {
+        result = !!(await erpnext.cancelFullPurchase(pendingCancel.value.id));
+    }
 
     if (result) {
         toast.add({
@@ -360,7 +370,7 @@ async function confirmCancel() {
         await dataStore.update();
     } else {
         toast.add({
-            title: `Failed to cancel ${label.toLowerCase()} ${pendingCancel.value.id}`,
+            title: failure,
             color: "error",
         });
     }
