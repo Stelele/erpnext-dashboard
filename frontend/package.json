@@ -7,7 +7,7 @@
     "dev": "vite",
     "dev:host": "vite --host",
     "build": "vite build",
-    "build:test": "vue-tsc -b && vite build",
+    "build:test": "vite build && vue-tsc -b",
     "preview": "vite preview",
     "codegen": "openapi-typescript http://localhost:5165/openapi/v1.json -o src/services/api/schema.ts"
   },
