@@ -2,6 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using Application.DTOs;
 using Application.Requests;
+using Infrastructure.Migrations;
+using Infrastructure.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Tests;
 
@@ -48,6 +52,40 @@ public class CompanyFeaturesTests : IClassFixture<IntegrationTestFactory>
         var response = await _client.PostAsJsonAsync("/companies", request);
         response.EnsureSuccessStatusCode();
         return await response.ReadCreatedIdAsync();
+    }
+
+    [Fact]
+    public async Task SetCompanyRecipes_RemovesBackfilledRow_AfterIdNormalization()
+    {
+        // The rollout backfills wrote CompanyRecipes.Id as 32 undashed hex
+        // chars. EF deletes by the dashed form, so removing such a row hit
+        // 0 rows and threw DbUpdateConcurrencyException (500). This mirrors
+        // a backfilled company, applies the normalization, then removes one.
+        await ResetAsync();
+        var retailId = Guid.Parse("00000000-0000-0000-0002-000000000100");
+        var refundId = Guid.Parse("00000000-0000-0000-0002-000000000101");
+        var companyId = await CreateCompanyAsync("Backfilled Co");
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<DashboardDbContext>();
+            foreach (var recipeId in new[] { retailId, refundId })
+            {
+                await db.Database.ExecuteSqlRawAsync(
+                    """
+                    INSERT INTO "CompanyRecipes" ("Id","CompanyId","RecipeId","CreatedOn","UpdatedOn")
+                    VALUES ({0}, {1}, {2}, '2026-12-10T00:00:00+00:00', '2026-12-10T00:00:00+00:00')
+                    """,
+                    Guid.NewGuid().ToString("N"), companyId.ToString(), recipeId.ToString());
+            }
+            await db.Database.ExecuteSqlRawAsync(NormalizeCompanyRecipeIds.NormalizeSql);
+        }
+
+        var set = await _client.PutAsJsonAsync($"/companies/{companyId}/recipes", new SetCompanyRecipesRequest([retailId]));
+        Assert.Equal(HttpStatusCode.NoContent, set.StatusCode);
+
+        var recipes = await _client.GetFromJsonAsync<List<RecipeResponse>>($"/companies/{companyId}/recipes", TestJson.Options);
+        Assert.Equal([retailId], recipes!.Select(r => r.Id));
     }
 
     [Fact]
