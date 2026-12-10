@@ -468,9 +468,8 @@ export class ErpNextService {
 
   public cancelFullPurchase(purchaseInvoice: string) {
     return this.instance
-      .get<{ message?: { cancelled: string[]; message: string } }>("/api/method/awesome_dashboard.api.purchase.cancel_full_purchase", {
-        params: { purchase_invoice: purchaseInvoice },
-        retry: false, // a mutation sent as GET
+      .post<{ message?: { cancelled: string[]; message: string } }>("/api/method/awesome_dashboard.api.purchase.cancel_full_purchase", {
+        purchase_invoice: purchaseInvoice,
       })
       .then((resp) => resp?.data.message)
       .catch(() => undefined);

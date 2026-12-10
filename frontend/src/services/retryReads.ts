@@ -4,8 +4,8 @@ declare module "axios" {
   interface AxiosRequestConfig {
     /**
      * Whether a failed request may be sent again. Defaults to true for GET and
-     * false for everything else. Set it explicitly for a read sent as POST
-     * (true) or a mutation sent as GET (false).
+     * false for everything else; set it to true for a read sent as POST.
+     * GET requests must never mutate: send writes as POST/PUT/DELETE.
      */
     retry?: boolean;
     /** Internal: how many retries this request has already had. */
