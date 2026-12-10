@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { computed } from "vue";
 import { useAuthStore } from "@/stores/AuthStore";
+import type { FeatureCode } from "@/constants/features";
 
 export const useFeatureStore = defineStore("featureStore", () => {
   const authStore = useAuthStore();
@@ -14,7 +15,7 @@ export const useFeatureStore = defineStore("featureStore", () => {
       [],
   );
 
-  function hasFeature(code: string): boolean {
+  function hasFeature(code: FeatureCode): boolean {
     return features.value.includes(code);
   }
 

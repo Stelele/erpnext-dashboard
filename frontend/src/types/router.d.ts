@@ -1,6 +1,8 @@
+import type { FeatureCode } from "@/constants/features";
+
 declare module "vue-router" {
   interface RouteMeta {
-    feature?: string;
+    feature?: FeatureCode;
     public?: boolean;
   }
 }

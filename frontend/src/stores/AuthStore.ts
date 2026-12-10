@@ -194,13 +194,17 @@ export const useAuthStore = defineStore("authStore", () => {
     if (!accessToken.value) return;
     const api = await ApiSingleton.getInstance();
     const { data, error } = await api.GET("/companies", {});
-    if (error || !data) return;
+    if (error || !data) {
+      console.error("Failed to refresh companies:", error);
+      return;
+    }
     companies.value = data as typeof companies.value;
     try {
       const db = getCacheDB();
       await db.companies.clear();
       await db.companies.bulkPut(data as never);
-    } catch {
+    } catch (cacheError) {
+      console.error("Failed to persist companies cache:", cacheError);
     }
   }
 

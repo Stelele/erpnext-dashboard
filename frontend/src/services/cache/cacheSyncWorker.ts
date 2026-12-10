@@ -68,6 +68,10 @@ async function syncAll(): Promise<void> {
         }
       })(),
     );
+  } else if (companiesFresh) {
+    // Fresh list says no company has the expense feature any more: drop
+    // cached expense types instead of serving them indefinitely.
+    await db.expenseTypes.clear();
   }
   const results = await Promise.allSettled(referenceTasks);
 

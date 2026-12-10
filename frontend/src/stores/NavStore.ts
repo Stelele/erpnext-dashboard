@@ -1,13 +1,13 @@
 import { defineStore } from "pinia";
 import { computed } from "vue";
 import { useFeatureStore } from "@/stores/FeatureStore";
-import { FEATURES } from "@/constants/features";
+import { FEATURES, type FeatureCode } from "@/constants/features";
 
 interface NavRegistryItem {
   label: string;
   icon: string;
   to: string;
-  feature?: string;
+  feature?: FeatureCode;
 }
 
 const NAV_REGISTRY: NavRegistryItem[] = [

@@ -24,8 +24,12 @@ namespace Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            // Remove only the rows Up inserted (matched by its fixed CreatedOn),
+            // so Retail assignments made at runtime survive a rollback.
             migrationBuilder.Sql("""
-                DELETE FROM "CompanyRecipes" WHERE "RecipeId" = '00000000-0000-0000-0002-000000000100';
+                DELETE FROM "CompanyRecipes"
+                WHERE "RecipeId" = '00000000-0000-0000-0002-000000000100'
+                  AND "CreatedOn" = '2026-11-18T00:00:00+00:00';
                 """);
         }
     }
