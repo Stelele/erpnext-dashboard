@@ -50,7 +50,9 @@ export function retryReads(instance: AxiosInstance): void {
     config.retryCount = attempt + 1;
 
     await new Promise((resolve) => setTimeout(resolve, BASE_DELAY_MS * 2 ** attempt));
-    if (config.signal?.aborted) throw error;
+    // Cancelled while waiting: reject as a cancellation, as axios itself would,
+    // so callers checking axios.isCancel() don't mistake it for the 417/5xx.
+    if (config.signal?.aborted) throw new axios.CanceledError();
     return instance.request(config);
   });
 }
