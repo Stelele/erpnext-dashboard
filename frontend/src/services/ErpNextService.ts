@@ -1,6 +1,7 @@
-import type { Axios } from "axios";
+import type { AxiosInstance } from "axios";
 import { useAuthStore } from "@/stores/AuthStore";
 import axios from "axios";
+import { retryReads } from "@/services/retryReads";
 import {
   getPeriodDateRange,
   type Period,
@@ -73,7 +74,7 @@ export interface PurchaseResult {
 }
 
 export class ErpNextService {
-  private instance: Axios;
+  private instance: AxiosInstance;
   public packSizeMap?: PackSizeEntry[] | null;
 
   public constructor() {
@@ -84,6 +85,7 @@ export class ErpNextService {
       config.headers.Authorization = `token ${authStore.token}`;
       return config;
     });
+    retryReads(this.instance);
   }
 
   public static async getCompanyLogo(
@@ -185,7 +187,9 @@ export class ErpNextService {
     }
 
     return this.instance
-      .post<ErpNextResponse<StockDetail>>("/api/method/awesome_dashboard.api.stock.get_stock_levels", body)
+      .post<ErpNextResponse<StockDetail>>("/api/method/awesome_dashboard.api.stock.get_stock_levels", body, {
+        retry: true, // a read sent as POST
+      })
       .then((resp) => resp?.data.message);
   }
 
@@ -464,8 +468,8 @@ export class ErpNextService {
 
   public cancelFullPurchase(purchaseInvoice: string) {
     return this.instance
-      .get<{ message?: { cancelled: string[]; message: string } }>("/api/method/awesome_dashboard.api.purchase.cancel_full_purchase", {
-        params: { purchase_invoice: purchaseInvoice },
+      .post<{ message?: { cancelled: string[]; message: string } }>("/api/method/awesome_dashboard.api.purchase.cancel_full_purchase", {
+        purchase_invoice: purchaseInvoice,
       })
       .then((resp) => resp?.data.message)
       .catch(() => undefined);
