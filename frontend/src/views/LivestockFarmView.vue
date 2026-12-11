@@ -12,8 +12,10 @@
         <p v-if="data?.period.is_past" class="col-span-6 text-sm text-muted">
             Snapshot as of {{ shortDate(data.period.as_of) }}.
         </p>
+        <!-- four cards: two per row on wide screens, so none sits alone -->
         <NumberCard
-            v-for="card in cards"
+            v-for="card in statusCards"
+            class="lg:col-span-3"
             :key="card.title"
             :title="card.title"
             :value="card.value"
@@ -22,11 +24,6 @@
             :format="card.format"
             :lower-is-better="card.lowerIsBetter"
         />
-        <!-- the charts start on their own row whatever the card count -->
-        <div class="col-span-6 lg:col-span-full h-0" aria-hidden="true" />
-        <CardBarChart title="Deaths" :data="deathsChart" />
-        <CardBarChart title="Birds Sold" :data="soldChart" />
-        <CardBarChart title="Feed & Medicine Bought ($)" :data="inputsChart" />
         <CardLineChart title="Birds Alive" :data="aliveChart" />
         <UPageCard
             class="col-span-6"
@@ -78,90 +75,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
-import type { NumberCardProps } from "@/components/NumberCard.vue";
-import type { BarChartData } from "@/components/CardBarChart.vue";
-import type { LineChartData } from "@/components/CardLineChart.vue";
-import type { CardFigure, FarmOverview } from "@/types/Livestock";
 import DashboardLayout from "@/layouts/DashboardLayout.vue";
 import LoadingBar from "@/components/LoadingBar.vue";
-import { useDataStore } from "@/stores/DataStore";
-import { useLivestockLoad } from "@/composables/useLivestockLoad";
-import { LivestockService } from "@/services/LivestockService";
-import { livestockGrouping, livestockPrevRange, livestockRange } from "@/utils/LivestockPeriod";
-import { bucketLabel, cardTrend, cardValue, shortDate } from "@/utils/LivestockFormat";
+import { useFarmOverview } from "@/composables/useFarmOverview";
+import { shortDate } from "@/utils/LivestockFormat";
 
-const dataStore = useDataStore();
-const livestock = new LivestockService();
-
-const grouping = computed(() => livestockGrouping(dataStore.currentPeriod));
-
-const { data, loading, error } = useLivestockLoad<FarmOverview>(() =>
-    livestock.farmOverview(
-        livestockRange(dataStore.currentPeriod),
-        livestockPrevRange(dataStore.currentPeriod),
-        grouping.value,
-    ),
-);
-
-const NO_FIGURE: CardFigure = { value: null, prev: null };
-
-function card(
-    title: string,
-    figure: CardFigure | undefined,
-    options: { format?: "decimal" | "currency"; lowerIsBetter?: boolean; trend?: boolean } = {},
-): NumberCardProps {
-    const f = figure ?? NO_FIGURE;
-    return {
-        title,
-        value: cardValue(f),
-        format: options.format ?? "decimal",
-        lowerIsBetter: options.lowerIsBetter,
-        ...(options.trend === false ? {} : cardTrend(f)),
-    };
-}
-
-const cards = computed<NumberCardProps[]>(() => {
-    const c = data.value?.cards;
-    const sidesTotal = c?.sides_occupied.total;
-    return [
-        card("Birds Alive", c?.alive),
-        card("Active Batches", c?.active_batches),
-        card(sidesTotal ? `Sides Occupied (of ${sidesTotal})` : "Sides Occupied", c?.sides_occupied),
-        card("Moves Due", c?.moves_due, { lowerIsBetter: true, trend: false }),
-        card("Chicks Placed", c?.placed),
-        card("Deaths", c?.deaths, { lowerIsBetter: true }),
-        card("Mortality (%)", c?.mortality_pct, { lowerIsBetter: true }),
-        card("Birds Sold", c?.sold),
-        card("Revenue ($)", c?.revenue, { format: "currency" }),
-        card("Feed & Medicine ($)", c?.inputs_bought, { format: "currency" }),
-        card("Profit, Completed Batches ($)", c?.profit_completed, { format: "currency", trend: false }),
-    ];
-});
-
-function labels(rows: { period: string }[]): string[] {
-    return rows.map((r) => bucketLabel(r.period, grouping.value));
-}
-
-const deathsChart = computed<BarChartData>(() => {
-    const rows = data.value?.charts.deaths ?? [];
-    return { labels: labels(rows), datasets: [{ label: "Deaths", data: rows.map((r) => r.value) }] };
-});
-
-const soldChart = computed<BarChartData>(() => {
-    const rows = data.value?.charts.sold ?? [];
-    return { labels: labels(rows), datasets: [{ label: "Birds sold", data: rows.map((r) => r.qty) }] };
-});
-
-const inputsChart = computed<BarChartData>(() => {
-    const rows = data.value?.charts.inputs ?? [];
-    return { labels: labels(rows), datasets: [{ label: "Bought ($)", data: rows.map((r) => r.amount) }] };
-});
-
-const aliveChart = computed<LineChartData>(() => {
-    const rows = data.value?.charts.alive ?? [];
-    return rows.length
-        ? { labels: labels(rows), datasets: [{ label: "Birds alive", data: rows.map((r) => r.value) }] }
-        : { labels: [], datasets: [] };
-});
+const { data, loading, error, statusCards, aliveChart } = useFarmOverview();
 </script>

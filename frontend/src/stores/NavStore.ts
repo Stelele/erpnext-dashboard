@@ -18,6 +18,7 @@ const NAV_REGISTRY: NavRegistryItem[] = [
   { label: "Expenses", icon: "i-lucide-receipt", to: "/expenses", feature: FEATURES.expense },
   { label: "Refunds", icon: "i-lucide-undo-2", to: "/refunds", feature: FEATURES.refund },
   { label: "Farm", icon: "i-lucide-bird", to: "/livestock", feature: FEATURES.livestock },
+  { label: "Performance", icon: "i-lucide-trending-up", to: "/livestock/performance", feature: FEATURES.livestock },
   { label: "Batches", icon: "i-lucide-layers", to: "/livestock/batches", feature: FEATURES.livestock },
 ];
 

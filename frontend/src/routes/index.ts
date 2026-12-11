@@ -11,6 +11,7 @@ const SalesView = () => import("@/views/SalesView.vue");
 const StockView = () => import("@/views/StockView.vue");
 const RefundsView = () => import("@/views/RefundsView.vue");
 const LivestockFarmView = () => import("@/views/LivestockFarmView.vue");
+const LivestockPerformanceView = () => import("@/views/LivestockPerformanceView.vue");
 const LivestockBatchesView = () => import("@/views/LivestockBatchesView.vue");
 const LivestockBatchView = () => import("@/views/LivestockBatchView.vue");
 
@@ -70,6 +71,13 @@ export const router = createRouter({
       beforeEnter: authGuard,
       meta: { feature: FEATURES.livestock },
       component: LivestockFarmView,
+    },
+    {
+      path: "/livestock/performance",
+      name: "LivestockPerformance",
+      beforeEnter: authGuard,
+      meta: { feature: FEATURES.livestock },
+      component: LivestockPerformanceView,
     },
     {
       path: "/livestock/batches",

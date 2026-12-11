@@ -26,8 +26,8 @@ medicine against a batch, log deaths, confirm a stage move. All livestock logic 
 - **Who may write (owner, 2026-12-10):** same rule as every other dashboard write — whoever sees
   the page. Only Admins use the dashboard today, so no Viewer gating is added. The privilege-split
   credential stays the security audit's job.
-- **Routes**, all `meta.feature: livestock`: `/livestock` (Farm), `/livestock/batches` (Batches),
-  `/livestock/batches/:batch` (one batch). Two nav items: *Farm* and *Batches*.
+- **Routes**, all `meta.feature: livestock`: `/livestock` (Farm: where things stand), `/livestock/performance` (Performance: what the period did; split from Farm on owner feedback that one page was too busy), `/livestock/batches` (Batches),
+  `/livestock/batches/:batch` (one batch). Three nav items: *Farm*, *Performance* and *Batches*.
 - **Service:** `LivestockService` beside `ErpNextService`, sharing one authenticated axios factory.
   Types in `types/Livestock.ts`.
 - **Period mapping:** `from/to` = the global period; `prev_*` = `getPreviousPeriod` when one exists;
