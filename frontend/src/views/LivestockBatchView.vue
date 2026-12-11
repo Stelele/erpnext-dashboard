@@ -57,7 +57,7 @@
         <CardLineChart v-if="data?.daily.length" title="Birds Alive, Daily" :data="aliveChart" />
         <UPageCard
             v-if="data"
-            class="col-span-6"
+            class="col-span-6 min-w-0"
             title="Weeks"
             :ui="{
                 container: 'gap-y-1.5',
@@ -65,7 +65,42 @@
                 title: 'font-bold text-xs uppercase',
             }"
         >
-            <UTable :data="data.weeks" :columns="weekColumns" :ui="{ root: 'overflow-auto' }">
+            <UTable
+                v-model:expanded="expanded"
+                :data="data.weeks"
+                :columns="weekColumns"
+                :get-row-id="(row: BatchWeek) => String(row.week)"
+                :ui="{ tr: 'data-[expanded=true]:bg-elevated/50', root: 'overflow-auto' }"
+                @select="onWeekSelect"
+            >
+                <!-- below lg some columns are hidden; tapping a row shows them all -->
+                <template #expanded="{ row }">
+                    <dl class="grid grid-cols-2 w-full md:w-1/2 gap-y-1 px-1 md:px-4 text-sm text-wrap">
+                        <dt class="text-muted">Dates</dt>
+                        <dd>{{ shortDate(row.original.start) }} – {{ shortDate(row.original.end) }}</dd>
+                        <dt class="text-muted">Held As</dt>
+                        <dd>{{ row.original.stage ?? "–" }}</dd>
+                        <dt class="text-muted">Location</dt>
+                        <dd>{{ row.original.location ?? "–" }}</dd>
+                        <dt class="text-muted">Tasks</dt>
+                        <dd>{{ row.original.tasks_done ?? "–" }} / {{ row.original.tasks_total }}</dd>
+                        <dt class="text-muted">Photos</dt>
+                        <dd>{{ row.original.photos }}</dd>
+                        <dt class="text-muted">Week Card</dt>
+                        <dd>
+                            <a
+                                v-if="row.original.job_card && authStore.url"
+                                :href="jobCardUrl(row.original.job_card)"
+                                target="_blank"
+                                rel="noopener"
+                                class="text-primary hover:underline"
+                                @click.stop
+                                >{{ row.original.job_card }}</a
+                            >
+                            <span v-else class="text-muted">–</span>
+                        </dd>
+                    </dl>
+                </template>
                 <template #status-cell="{ row }">
                     <UBadge :color="weekColor(row.original.status)" variant="subtle" size="sm">{{
                         row.original.status
@@ -74,10 +109,11 @@
                 <template #job_card-cell="{ row }">
                     <a
                         v-if="row.original.job_card && authStore.url"
-                        :href="`${authStore.url}/app/job-card/${encodeURIComponent(row.original.job_card)}`"
+                        :href="jobCardUrl(row.original.job_card)"
                         target="_blank"
                         rel="noopener"
                         class="text-primary hover:underline"
+                        @click.stop
                         >{{ row.original.job_card }}</a
                     >
                     <span v-else class="text-muted">–</span>
@@ -98,7 +134,7 @@
                 <li
                     v-for="stay in data.stays"
                     :key="`${stay.location}-${stay.from}`"
-                    class="flex justify-between gap-2 text-sm border-l-2 border-primary pl-3"
+                    class="flex flex-col sm:flex-row sm:justify-between gap-x-2 text-sm border-l-2 border-primary pl-3"
                 >
                     <span>
                         <span class="font-medium">{{ stay.location }}</span>
@@ -114,9 +150,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from "vue";
+import { computed, h, ref, resolveComponent, watch } from "vue";
 import { useRoute } from "vue-router";
-import type { TableColumn } from "@nuxt/ui";
+import type { TableColumn, TableRow } from "@nuxt/ui";
 import type { NumberCardProps } from "@/components/NumberCard.vue";
 import type { LineChartData } from "@/components/CardLineChart.vue";
 import type { BatchDetail, BatchWeek } from "@/types/Livestock";
@@ -192,13 +228,72 @@ function weekColor(status: BatchWeek["status"]): "primary" | "neutral" | "succes
     return "neutral";
 }
 
+const UButton = resolveComponent("UButton");
+const expanded = ref({});
+
+function jobCardUrl(jobCard: string): string {
+    return `${authStore.url}/app/job-card/${encodeURIComponent(jobCard)}`;
+}
+
+// Below xl (1280px) the table shows fewer columns and a chevron opens the rest: next to the
+// sidebar, all of them don't fit a small laptop either.
+function onWeekSelect(_e: Event, row: TableRow<BatchWeek>) {
+    if (window.matchMedia("(min-width: 1280px)").matches) return;
+    row.toggleExpanded();
+}
+
+/** Shown from xl up; below that they're in the expanded row. */
+const FROM_XL = { th: "hidden xl:table-cell", td: "hidden xl:table-cell" };
+
 const weekColumns: TableColumn<BatchWeek>[] = [
+    {
+        id: "expand",
+        meta: { class: { th: "table-cell xl:hidden w-0", td: "table-cell xl:hidden w-0" } },
+        cell: ({ row }) =>
+            h(UButton, {
+                color: "neutral",
+                variant: "ghost",
+                icon: "i-lucide-chevron-down",
+                square: true,
+                "aria-label": "Expand",
+                ui: {
+                    leadingIcon: ["transition-transform", row.getIsExpanded() ? "duration-200 rotate-180" : ""],
+                },
+                onClick: (e: Event) => {
+                    e.stopPropagation();
+                    row.toggleExpanded();
+                },
+            }),
+    },
     { accessorKey: "week", header: "Week" },
-    { id: "dates", header: "Dates", cell: ({ row }) => `${shortDate(row.original.start)} – ${shortDate(row.original.end)}` },
+    {
+        id: "dates",
+        header: "Dates",
+        cell: ({ row }) => `${shortDate(row.original.start)} – ${shortDate(row.original.end)}`,
+        meta: { class: { th: "hidden md:table-cell", td: "hidden md:table-cell whitespace-nowrap" } },
+    },
     { id: "status", header: "Status" },
-    // the stock item the birds were held as that week (the header shows the stage being grown)
-    { accessorKey: "stage", header: "Held As" },
-    { accessorKey: "location", header: "Location" },
+    {
+        accessorKey: "location",
+        header: "Location",
+        // under it, the stock item the birds were held as that week (the header shows the stage
+        // being grown into)
+        cell: ({ row }) =>
+            row.original.location
+                ? h("div", { class: "truncate" }, [
+                      h("div", { class: "truncate" }, row.original.location),
+                      row.original.stage
+                          ? h("div", { class: "text-xs text-muted truncate" }, `held as ${row.original.stage}`)
+                          : null,
+                  ])
+                : "–",
+        meta: {
+            class: {
+                th: "hidden md:table-cell",
+                td: "hidden md:table-cell max-w-[180px] lg:max-w-[240px]",
+            },
+        },
+    },
     {
         id: "deaths",
         header: "Deaths",
@@ -209,8 +304,9 @@ const weekColumns: TableColumn<BatchWeek>[] = [
         id: "tasks",
         header: "Tasks",
         cell: ({ row }) => `${row.original.tasks_done ?? "–"} / ${row.original.tasks_total}`,
+        meta: { class: FROM_XL },
     },
-    { accessorKey: "photos", header: "Photos" },
-    { id: "job_card", header: "Week Card" },
+    { accessorKey: "photos", header: "Photos", meta: { class: FROM_XL } },
+    { id: "job_card", header: "Week Card", meta: { class: FROM_XL } },
 ];
 </script>
