@@ -347,6 +347,8 @@ async function cancelLivestockPurchase(purchaseInvoice: string): Promise<string 
         clearLivestockCache();
         return null;
     } catch (err) {
+        // The server cancels the whole chain or nothing (one rolled-back savepoint, checks first),
+        // so a refusal leaves the books and this cache unchanged: nothing to clear.
         return extractFrappeMessage(err);
     }
 }
