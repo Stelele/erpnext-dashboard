@@ -191,6 +191,7 @@ import { ErpNextService } from "@/services/ErpNextService";
 import { LivestockService } from "@/services/LivestockService";
 import { extractFrappeMessage } from "@/utils/FrappeError";
 import type { LivestockPurchaseResult } from "@/types/Livestock";
+import { clearLivestockCache } from "@/composables/useLivestockLoad";
 
 const open = ref(false);
 const openBulkUpload = ref(false);
@@ -338,6 +339,7 @@ async function onCancelPurchase(payment: Payment) {
 async function cancelLivestockPurchase(purchaseInvoice: string): Promise<string | null> {
     try {
         await new LivestockService().cancelPurchase(purchaseInvoice);
+        clearLivestockCache();
         return null;
     } catch (err) {
         return extractFrappeMessage(err);
@@ -453,6 +455,7 @@ async function onAmendExpense(payment: Payment) {
 function onLivestockAmended(result: LivestockPurchaseResult) {
   openAmendLivestock.value = false;
   amendLivestockData.value = null;
+  clearLivestockCache();
   dataStore.update();
   toast.add({ title: `Purchase amended: PI ${result.purchase_invoice}`, color: "success" });
 }

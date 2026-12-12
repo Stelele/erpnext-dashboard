@@ -119,6 +119,7 @@ import { useFeatureStore } from "@/stores/FeatureStore";
 import { ErpNextService } from "@/services/ErpNextService";
 import { FEATURES } from "@/constants/features";
 import type { LivestockPurchaseResult } from "@/types/Livestock";
+import { clearLivestockCache } from "@/composables/useLivestockLoad";
 import { ref, computed, onMounted, onUnmounted, watch } from "vue";
 import { useToast } from "@nuxt/ui/composables";
 
@@ -142,6 +143,7 @@ function onPurchaseOpenChange(open: boolean) {
 
 function onLivestockPurchased(result: LivestockPurchaseResult) {
     openPurchase.value = false;
+    clearLivestockCache();
     dataStore.update();
     toast.add({
         title: result.batch

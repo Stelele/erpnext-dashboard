@@ -150,8 +150,9 @@ const purchaseOpen = ref(false);
 const purchaseBusy = ref(false);
 const isMobile = ref(false);
 
-const { data, loading, error, reload } = useLivestockLoad<BatchesInPeriod>(() =>
-    livestock.batchesInPeriod(livestockRange(dataStore.currentPeriod)),
+const { data, loading, error, reload } = useLivestockLoad<BatchesInPeriod>(
+    () => `batches_in_period:${JSON.stringify(livestockRange(dataStore.currentPeriod))}`,
+    () => livestock.batchesInPeriod(livestockRange(dataStore.currentPeriod)),
 );
 
 const periodNote = computed(() => {

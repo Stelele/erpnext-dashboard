@@ -150,7 +150,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, h, ref, resolveComponent, watch } from "vue";
+import { computed, h, ref, resolveComponent } from "vue";
 import { useRoute } from "vue-router";
 import type { TableColumn, TableRow } from "@nuxt/ui";
 import type { NumberCardProps } from "@/components/NumberCard.vue";
@@ -174,15 +174,11 @@ const livestock = new LivestockService();
 
 const batchCode = computed(() => String(route.params.batch ?? ""));
 
-const { data, loading, error, reload } = useLivestockLoad<BatchDetail>(() =>
-    livestock.batchDetail(batchCode.value, livestockRange(dataStore.currentPeriod)),
+// the key holds the batch: another batch opened from this page (e.g. a housing link) reuses the component
+const { data, loading, error, reload } = useLivestockLoad<BatchDetail>(
+    () => `batch_detail:${batchCode.value}:${JSON.stringify(livestockRange(dataStore.currentPeriod))}`,
+    () => livestock.batchDetail(batchCode.value, livestockRange(dataStore.currentPeriod)),
 );
-
-// another batch opened from this page (e.g. a housing link) reuses the component
-watch(batchCode, () => {
-    data.value = null;
-    void reload();
-});
 
 const batch = computed(() => data.value?.batch ?? null);
 

@@ -34,12 +34,19 @@ export function useFarmOverview() {
   const livestock = new LivestockService();
   const grouping = computed(() => livestockGrouping(dataStore.currentPeriod));
 
-  const { data, loading, error } = useLivestockLoad<FarmOverview>(() =>
-    livestock.farmOverview(
-      livestockRange(dataStore.currentPeriod),
-      livestockPrevRange(dataStore.currentPeriod),
-      grouping.value,
-    ),
+  const { data, loading, error } = useLivestockLoad<FarmOverview>(
+    () =>
+      `farm_overview:${JSON.stringify([
+        livestockRange(dataStore.currentPeriod),
+        livestockPrevRange(dataStore.currentPeriod),
+        grouping.value,
+      ])}`,
+    () =>
+      livestock.farmOverview(
+        livestockRange(dataStore.currentPeriod),
+        livestockPrevRange(dataStore.currentPeriod),
+        grouping.value,
+      ),
   );
 
   /** Where the farm stands now (or at the end of a past period). */
