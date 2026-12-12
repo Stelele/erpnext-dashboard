@@ -40,7 +40,7 @@ import {
     Legend,
 } from "chart.js";
 import { getChartJsColor } from "@/utils/ChartJsColors";
-import { useColorMode } from "@vueuse/core";
+import { useIsDark } from "@/composables/useIsDark";
 
 ChartJS.register(
     CategoryScale,
@@ -70,7 +70,7 @@ export interface LineChartDataSet {
 }
 
 const props = defineProps<LineChartProps>();
-const colorMode = useColorMode();
+const isDark = useIsDark();
 
 const chartData = computed<ChartData<"line">>(() => {
     const data: ChartData<"line"> = {
@@ -100,7 +100,7 @@ const chartOptions = computed<ChartOptions<"line">>(() => ({
     scales: {
         x: {
             ticks: {
-                color: colorMode.value === "dark" ? "#fff" : "#000",
+                color: isDark.value ? "#fff" : "#000",
             },
             grid: {
                 display: false,
@@ -108,7 +108,7 @@ const chartOptions = computed<ChartOptions<"line">>(() => ({
         },
         y: {
             ticks: {
-                color: colorMode.value === "dark" ? "#fff" : "#000",
+                color: isDark.value ? "#fff" : "#000",
             },
             grid: {
                 display: false,
@@ -118,7 +118,7 @@ const chartOptions = computed<ChartOptions<"line">>(() => ({
     plugins: {
         legend: {
             labels: {
-                color: colorMode.value === "dark" ? "#fff" : "#000",
+                color: isDark.value ? "#fff" : "#000",
             },
         },
     },

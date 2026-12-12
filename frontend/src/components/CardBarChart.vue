@@ -39,7 +39,7 @@ import type { ChartData, ChartOptions } from "chart.js";
 import { computed } from "vue";
 import { Bar } from "vue-chartjs";
 import { getChartJsColor } from "@/utils/ChartJsColors";
-import { useColorMode } from "@vueuse/core";
+import { useIsDark } from "@/composables/useIsDark";
 
 ChartJS.register(
     CategoryScale,
@@ -70,10 +70,10 @@ export interface BarChartDataSet {
 const props = withDefaults(defineProps<CardBarChartProps>(), {
     indexAxis: "x",
 });
-const colorMode = useColorMode();
+const isDark = useIsDark();
 
 const neutral900 = computed(() =>
-    colorMode.value === "dark" ? "#dcdfe3" : "#0f172b",
+    isDark.value ? "#dcdfe3" : "#0f172b",
 );
 
 const chartData = computed<ChartData<"bar">>(() => {
@@ -105,7 +105,7 @@ const chartOptions = computed<ChartOptions<"bar">>(() => ({
     scales: {
         x: {
             ticks: {
-                color: colorMode.value === "dark" ? "#fff" : "#000",
+                color: isDark.value ? "#fff" : "#000",
             },
             grid: {
                 display: false,
@@ -113,7 +113,7 @@ const chartOptions = computed<ChartOptions<"bar">>(() => ({
         },
         y: {
             ticks: {
-                color: colorMode.value === "dark" ? "#fff" : "#000",
+                color: isDark.value ? "#fff" : "#000",
             },
             grid: {
                 display: false,
@@ -123,7 +123,7 @@ const chartOptions = computed<ChartOptions<"bar">>(() => ({
     plugins: {
         legend: {
             labels: {
-                color: colorMode.value === "dark" ? "#fff" : "#000",
+                color: isDark.value ? "#fff" : "#000",
             },
         },
     },
