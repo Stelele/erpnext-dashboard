@@ -27,9 +27,10 @@ export function shortDate(iso: string | null): string {
 
 /** Bucket key → axis label for the grouping the chart was asked for. */
 export function bucketLabel(iso: string, grouping: string): string {
-  if (grouping === "month") return moment(iso).format("MMM YY");
-  if (grouping === "quarter") return `Q${moment(iso).quarter()} ${moment(iso).format("YY")}`;
-  return moment(iso).format("DD MMM");
+  const date = moment(iso);
+  if (grouping === "month") return date.format("MMM YY");
+  if (grouping === "quarter") return `Q${date.quarter()} ${date.format("YY")}`;
+  return date.format("DD MMM");
 }
 
 /** A fresh idempotency key for one write action (the API books a repeated key once). */

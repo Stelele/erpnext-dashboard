@@ -60,7 +60,7 @@ const props = defineProps<DoughnutChartProps>();
 const isDark = useIsDark();
 
 const neutral900 = computed(() =>
-    isDark.value ? "#0f172b" : "#dcdfe3" ,
+    isDark.value ? "#0f172b" : "#dcdfe3",
 );
 
 const chartData = computed<ChartData<"doughnut">>(() => {

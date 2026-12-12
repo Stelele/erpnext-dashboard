@@ -50,7 +50,10 @@ const deathsOpen = ref(false);
 const moveOpen = ref(false);
 
 const canLogDeaths = computed(
-    () => !props.isPast && ["Growing", "Selling"].includes(props.batch.as_of.status),
+    () =>
+        !props.isPast &&
+        props.batch.as_of.alive > 0 &&
+        ["Growing", "Selling"].includes(props.batch.as_of.status),
 );
 const moveDue = computed(() => (props.isPast ? null : props.batch.as_of.move_due || null));
 

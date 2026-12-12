@@ -165,12 +165,13 @@ function syncMobile(mq: MediaQueryList | MediaQueryListEvent) {
     isMobile.value = mq.matches;
 }
 
+let mobileQuery: MediaQueryList | null = null;
 onMounted(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    syncMobile(mq);
-    mq.addEventListener("change", syncMobile);
-    onUnmounted(() => mq.removeEventListener("change", syncMobile));
+    mobileQuery = window.matchMedia("(max-width: 767px)");
+    syncMobile(mobileQuery);
+    mobileQuery.addEventListener("change", syncMobile);
 });
+onUnmounted(() => mobileQuery?.removeEventListener("change", syncMobile));
 
 function open(batch: string) {
     void router.push(`/livestock/batches/${encodeURIComponent(batch)}`);

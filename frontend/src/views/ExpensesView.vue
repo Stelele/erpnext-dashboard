@@ -320,10 +320,15 @@ function onError(error: string) {
     });
 }
 
+// The row whose cancel was clicked last; an earlier click's slower invoice fetch must not open its dialog.
+let cancelClicked: Payment | null = null;
+
 async function onCancelPurchase(payment: Payment) {
+    cancelClicked = payment;
     pendingCancelLivestock.value = false;
     if (payment.type === "Order") {
         const pi = await erpnext.getPurchaseInvoice(payment.id);
+        if (cancelClicked !== payment) return;
         if (!pi?.data) {
             // without the invoice we can't tell a livestock purchase, whose cancel differs
             toast.add({ title: `Could not load purchase ${payment.id}`, color: "error" });
@@ -400,7 +405,7 @@ async function onAmendExpense(payment: Payment) {
         items: pi.items.map((item) => ({
           item_code: item.item_code,
           qty: item.qty,
-          // ERPNext returns currency floats like 0.8500000238; send back what was typed
+          // ERPNext returns currency floats like 0.8500000238; 6 decimals strips that noise (the form takes cents)
           rate: Math.round(item.rate * 1e6) / 1e6,
           batch: item.project ?? null,
         })),
