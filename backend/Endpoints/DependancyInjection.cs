@@ -93,7 +93,10 @@ public static class DependancyInjection
                 policy
                     .WithOrigins(origins)
                     .AllowAnyHeader()
-                    .AllowAnyMethod();
+                    .AllowAnyMethod()
+                    // without it the browser repeats the preflight before nearly every call
+                    // (Chrome caps the cache at 2 hours)
+                    .SetPreflightMaxAge(TimeSpan.FromHours(2));
             });
         });
 
