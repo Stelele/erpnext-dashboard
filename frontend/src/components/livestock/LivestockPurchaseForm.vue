@@ -241,6 +241,8 @@ interface Row {
     qty: number;
     rate: number;
     batch: string | undefined;
+    /** The item whose buying price last filled `rate`: picking it again keeps a typed rate. */
+    pricedFor: string | undefined;
 }
 
 const props = defineProps<{ amend?: LivestockPurchaseAmend | null }>();
@@ -277,7 +279,7 @@ watch(busy, (v) => emit("update:busy", v));
 
 function newRow(): Row {
     nextId += 1;
-    return { id: nextId, item_code: undefined, qty: 1, rate: 0, batch: undefined };
+    return { id: nextId, item_code: undefined, qty: 1, rate: 0, batch: undefined, pricedFor: undefined };
 }
 
 onMounted(async () => {
@@ -286,7 +288,7 @@ onMounted(async () => {
         invoiceDate.value = a.invoiceDate;
         supplier.value = a.supplier;
         invoiceNumber.value = a.invoiceNumber;
-        rows.value = a.items.map((i) => ({ ...newRow(), ...i, batch: i.batch ?? undefined }));
+        rows.value = a.items.map((i) => ({ ...newRow(), ...i, batch: i.batch ?? undefined, pricedFor: i.item_code }));
     }
     loadingLists.value = true;
     try {
@@ -321,6 +323,8 @@ function kindOf(row: Row): "chicks" | "input" | undefined {
 
 /** Start the row at the item's current buying price, as the general purchase form does. */
 function onItemPicked(row: Row) {
+    if (row.item_code === row.pricedFor) return;
+    row.pricedFor = row.item_code;
     const rate = items.value.find((i) => i.item_code === row.item_code)?.buying_rate;
     if (rate != null) row.rate = rate;
 }
