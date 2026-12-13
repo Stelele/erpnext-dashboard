@@ -167,6 +167,8 @@ export interface LivestockPurchaseItem {
   kind: "chicks" | "input";
   template: string | null;
   stock_uom: string;
+  /** The item's current buying price, or null when it has none. */
+  buying_rate: number | null;
 }
 
 export interface PurchaseBatchOption {
@@ -204,4 +206,18 @@ export interface LivestockPurchaseResult {
   purchase_invoice: string;
   payment_entry: string;
   batch: string | null;
+}
+
+/** A bird the company sells and its selling price (null when it has none yet). */
+export interface BirdPrice {
+  template: string;
+  item_code: string;
+  item_name: string;
+  rate: number | null;
+}
+
+export interface BirdPrices {
+  price_list: string;
+  currency: string | null;
+  birds: BirdPrice[];
 }

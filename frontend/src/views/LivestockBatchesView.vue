@@ -7,6 +7,14 @@
                 @click="purchaseOpen = true"
                 >Livestock Purchase</UButton
             >
+            <UButton
+                color="neutral"
+                variant="outline"
+                trailing-icon="i-lucide-tag"
+                class="hover:cursor-pointer"
+                @click="pricesOpen = true"
+                >Bird prices</UButton
+            >
         </div>
         <UPageCard
             class="min-h-96 col-span-6"
@@ -128,6 +136,7 @@
                 />
             </template>
         </UModal>
+        <BirdPricesModal v-model:open="pricesOpen" />
     </DashboardLayout>
 </template>
 
@@ -139,6 +148,7 @@ import { useToast } from "@nuxt/ui/composables";
 import type { BatchesInPeriod, LivestockBatch, LivestockPurchaseResult } from "@/types/Livestock";
 import DashboardLayout from "@/layouts/DashboardLayout.vue";
 import BatchActions from "@/components/livestock/BatchActions.vue";
+import BirdPricesModal from "@/components/livestock/BirdPricesModal.vue";
 import LivestockPurchaseForm from "@/components/livestock/LivestockPurchaseForm.vue";
 import LivestockPurchasesCard from "@/components/livestock/LivestockPurchasesCard.vue";
 import { FEATURES } from "@/constants/features";
@@ -159,6 +169,7 @@ const livestock = new LivestockService();
 
 const purchaseOpen = ref(false);
 const purchaseBusy = ref(false);
+const pricesOpen = ref(false);
 const isMobile = ref(false);
 
 const { data, loading, error, reload } = useLivestockLoad<BatchesInPeriod>(
