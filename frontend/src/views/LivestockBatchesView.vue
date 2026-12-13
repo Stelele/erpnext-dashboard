@@ -107,6 +107,12 @@
                 </div>
             </template>
         </UPageCard>
+        <!-- Without the Expenses page, this is the only place to amend or cancel a purchase. -->
+        <LivestockPurchasesCard
+            v-if="!featureStore.hasFeature(FEATURES.expense)"
+            ref="purchasesCard"
+            @changed="reload"
+        />
         <UModal
             :open="purchaseOpen"
             title="Livestock Purchase"
@@ -126,7 +132,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, useTemplateRef } from "vue";
 import { useRouter } from "vue-router";
 import type { TableColumn, TableRow } from "@nuxt/ui";
 import { useToast } from "@nuxt/ui/composables";
@@ -134,6 +140,9 @@ import type { BatchesInPeriod, LivestockBatch, LivestockPurchaseResult } from "@
 import DashboardLayout from "@/layouts/DashboardLayout.vue";
 import BatchActions from "@/components/livestock/BatchActions.vue";
 import LivestockPurchaseForm from "@/components/livestock/LivestockPurchaseForm.vue";
+import LivestockPurchasesCard from "@/components/livestock/LivestockPurchasesCard.vue";
+import { FEATURES } from "@/constants/features";
+import { useFeatureStore } from "@/stores/FeatureStore";
 import { useDataStore } from "@/stores/DataStore";
 import { useLivestockLoad } from "@/composables/useLivestockLoad";
 import { LivestockService } from "@/services/LivestockService";
@@ -142,6 +151,8 @@ import { shortDate, statusColor } from "@/utils/LivestockFormat";
 import { formatNumber } from "@/utils/FormatNumber";
 
 const dataStore = useDataStore();
+const featureStore = useFeatureStore();
+const purchasesCard = useTemplateRef<InstanceType<typeof LivestockPurchasesCard>>("purchasesCard");
 const router = useRouter();
 const toast = useToast();
 const livestock = new LivestockService();
@@ -190,6 +201,7 @@ function onPurchased(result: LivestockPurchaseResult) {
         color: "success",
     });
     void reload();
+    void purchasesCard.value?.reload();
 }
 
 const num = (v: number) => formatNumber(v, "decimal");

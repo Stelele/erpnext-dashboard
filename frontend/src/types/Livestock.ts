@@ -190,6 +190,14 @@ export interface LivestockPurchasePayload {
   invoice_date: string;
 }
 
+/** A submitted livestock purchase as the Batches page lists it. */
+export interface LivestockPurchaseListRow {
+  name: string;
+  posting_date: string;
+  supplier: string;
+  grand_total: number;
+}
+
 export interface LivestockPurchaseResult {
   purchase_order: string;
   purchase_receipt: string;

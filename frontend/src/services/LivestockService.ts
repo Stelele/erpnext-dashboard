@@ -6,6 +6,7 @@ import type {
   LivestockBatch,
   LivestockGrouping,
   LivestockPurchaseItem,
+  LivestockPurchaseListRow,
   LivestockPurchasePayload,
   LivestockPurchaseResult,
   MovePreview,
@@ -113,6 +114,24 @@ export class LivestockService {
       company: this.company,
       key,
     });
+  }
+
+  /** The company's submitted livestock purchases (newest first) whose invoice date is in `range`. */
+  public async purchasesInPeriod(range: DateRange): Promise<LivestockPurchaseListRow[]> {
+    const resp = await this.instance.get<{ data: LivestockPurchaseListRow[] }>("/api/resource/Purchase Invoice", {
+      params: {
+        filters: JSON.stringify([
+          ["company", "=", this.company],
+          ["livestock_purchase", "=", 1],
+          ["docstatus", "=", 1],
+          ["posting_date", "between", [range.from, range.to]],
+        ]),
+        fields: JSON.stringify(["name", "posting_date", "supplier", "grand_total"]),
+        order_by: "posting_date desc, creation desc",
+        limit_page_length: 0,
+      },
+    });
+    return resp.data.data;
   }
 
   public cancelPurchase(purchaseInvoice: string): Promise<{ cancelled: string[] }> {

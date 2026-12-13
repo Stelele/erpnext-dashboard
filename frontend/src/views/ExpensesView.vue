@@ -65,10 +65,7 @@
                             >?
                         </p>
                         <p v-if="pendingCancelLivestock" class="text-sm text-[var(--ui-text)]">
-                            This is a livestock purchase: its Purchase Order, Purchase Receipt,
-                            Purchase Invoice and Payment Entry are cancelled, and a batch its
-                            chicks started is cancelled with them (only while that batch has no
-                            activity).
+                            {{ LIVESTOCK_CANCEL_NOTE }}
                             <strong>This action cannot be reversed.</strong>
                         </p>
                         <p v-else-if="pendingCancel?.type === 'Order'" class="text-sm text-[var(--ui-text)]">
@@ -188,10 +185,9 @@ import ExpenseForm from "@/components/ExpenseForm.vue";
 import PurchaseForm from "@/components/PurchaseForm.vue";
 import LivestockPurchaseForm, { type LivestockPurchaseAmend } from "@/components/livestock/LivestockPurchaseForm.vue";
 import { ErpNextService } from "@/services/ErpNextService";
-import { LivestockService } from "@/services/LivestockService";
-import { extractFrappeMessage } from "@/utils/FrappeError";
 import type { LivestockPurchaseResult } from "@/types/Livestock";
 import { clearLivestockCache } from "@/composables/useLivestockLoad";
+import { LIVESTOCK_CANCEL_NOTE, cancelLivestockPurchase, livestockAmendFrom } from "@/utils/LivestockPurchase";
 
 const open = ref(false);
 const openBulkUpload = ref(false);
@@ -340,19 +336,6 @@ async function onCancelPurchase(payment: Payment) {
     openCancelConfirm.value = true;
 }
 
-/** Cancels a frappe_livestock purchase; returns the server's reason when it refuses, else null. */
-async function cancelLivestockPurchase(purchaseInvoice: string): Promise<string | null> {
-    try {
-        await new LivestockService().cancelPurchase(purchaseInvoice);
-        clearLivestockCache();
-        return null;
-    } catch (err) {
-        // The server cancels the whole chain or nothing (one rolled-back savepoint, checks first),
-        // so a refusal leaves the books and this cache unchanged: nothing to clear.
-        return extractFrappeMessage(err);
-    }
-}
-
 async function confirmCancel() {
     if (!pendingCancel.value) return;
     cancelLoading.value = true;
@@ -399,19 +382,7 @@ async function onAmendExpense(payment: Payment) {
     const pi = piResponse.data;
     if (pi.livestock_purchase === 1) {
       // awesome_dashboard's amend would rebuild the chain without its batch links
-      amendLivestockData.value = {
-        purchaseInvoice: pi.name,
-        supplier: pi.supplier,
-        invoiceNumber: pi.bill_no ?? "",
-        invoiceDate: pi.posting_date,
-        items: pi.items.map((item) => ({
-          item_code: item.item_code,
-          qty: item.qty,
-          // ERPNext returns currency floats like 0.8500000238; 6 decimals strips that noise (the form takes cents)
-          rate: Math.round(item.rate * 1e6) / 1e6,
-          batch: item.project ?? null,
-        })),
-      };
+      amendLivestockData.value = livestockAmendFrom(pi);
       openAmendLivestock.value = true;
       return;
     }
