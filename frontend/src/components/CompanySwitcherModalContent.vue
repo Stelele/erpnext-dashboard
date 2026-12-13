@@ -40,15 +40,20 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useToast } from "@nuxt/ui/composables";
 import { useAuthStore } from "@/stores/AuthStore";
 import { useDataStore } from "@/stores/DataStore";
 import { useCompanyTheme } from "@/composables/useCompanyTheme";
+import { useFeatureStore } from "@/stores/FeatureStore";
 
 const authStore = useAuthStore();
 const dataStore = useDataStore();
 const toast = useToast();
 const { loadAndApply } = useCompanyTheme();
+const featureStore = useFeatureStore();
+const route = useRoute();
+const router = useRouter();
 
 const isOpen = defineModel<boolean>({ default: false });
 const siteUrls = ref<Record<string, string>>({});
@@ -73,6 +78,13 @@ async function selectCompany(companyName: string) {
         await authStore.switchCompany(companyName, async () => {
             await dataStore.update();
         });
+
+        // The route guard checks a page's feature only on navigation, so leave a page
+        // the new company does not have (e.g. Expenses for a livestock-only company).
+        const feature = route.meta.feature;
+        if (feature && !featureStore.hasFeature(feature)) {
+            await router.replace("/");
+        }
 
         const newCompany = authStore.companies.find((c) => c.name === companyName);
         if (newCompany) {

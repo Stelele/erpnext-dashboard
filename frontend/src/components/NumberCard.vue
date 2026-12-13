@@ -36,7 +36,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { useColorMode } from "@vueuse/core";
+import { useIsDark } from "@/composables/useIsDark";
 import { formatNumber } from "@/utils/FormatNumber";
 
 export type ChangeDirection = "up" | "down" | "flat";
@@ -46,9 +46,11 @@ export interface NumberCardProps {
     direction?: ChangeDirection;
     percentChange?: number;
     format?: "decimal" | "currency";
+    /** For figures like deaths, where a rise is bad: an up arrow shows red. */
+    lowerIsBetter?: boolean;
 }
 const props = defineProps<NumberCardProps>();
-const colorMode = useColorMode();
+const isDark = useIsDark();
 
 const formatedValue = computed(() => {
     if (Number.isNaN(props.value)) {
@@ -64,8 +66,10 @@ const icon = computed(() => {
 });
 
 const trendColor = computed(() => {
-    if (props.direction === "up") return "#00DC82";
-    if (props.direction === "down") return colorMode.value === "dark" ? "#F43F5E" : "#F87171";
-    return colorMode.value === "dark" ? "#64748B" : "#94A3B8";
+    const good = "#00DC82";
+    const bad = isDark.value ? "#F43F5E" : "#F87171";
+    if (props.direction === "up") return props.lowerIsBetter ? bad : good;
+    if (props.direction === "down") return props.lowerIsBetter ? good : bad;
+    return isDark.value ? "#64748B" : "#94A3B8";
 });
 </script>

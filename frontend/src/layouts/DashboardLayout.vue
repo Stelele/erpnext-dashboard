@@ -81,8 +81,8 @@
                     <UButton
                         v-for="item in navStore.navItems"
                         :key="item.label"
-                        :variant="isActive(item.to) ? 'subtle' : 'ghost'"
-                        :color="isActive(item.to) ? 'primary' : 'neutral'"
+                        :variant="item.active ? 'subtle' : 'ghost'"
+                        :color="item.active ? 'primary' : 'neutral'"
                         class="w-full justify-start min-h-[48px]"
                         :to="item.to"
                         @click="drawerOpen = false"
@@ -100,7 +100,6 @@
 
 <script lang="ts" setup>
 import { ref, computed } from "vue";
-import { useRoute } from "vue-router";
 import BasePage from "./BasePage.vue";
 import { useAuthStore } from "@/stores/AuthStore";
 import { useDataStore } from "@/stores/DataStore";
@@ -109,7 +108,6 @@ import moment from "moment";
 import MobileSettingsDrawer from "@/components/MobileSettingsDrawer.vue";
 import type { DropdownMenuItem } from "@nuxt/ui";
 
-const route = useRoute();
 const authStore = useAuthStore();
 const navStore = useNavStore();
 const dataStore = useDataStore();
@@ -117,12 +115,6 @@ const dataStore = useDataStore();
 const drawerOpen = ref(false);
 const settingsDrawerOpen = ref(false);
 
-function isActive(to: string | undefined | Record<string, unknown>) {
-    if (!to) return false;
-    const path = typeof to === "string" ? to : "";
-    if (path === "/") return route.path === "/" || route.path === "/overview";
-    return route.path.startsWith(path);
-}
 
 const profileMenuItems = computed<DropdownMenuItem[]>(() => [
     {

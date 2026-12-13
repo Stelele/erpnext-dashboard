@@ -10,6 +10,10 @@ const ExpensesView = () => import("@/views/ExpensesView.vue");
 const SalesView = () => import("@/views/SalesView.vue");
 const StockView = () => import("@/views/StockView.vue");
 const RefundsView = () => import("@/views/RefundsView.vue");
+const LivestockFarmView = () => import("@/views/LivestockFarmView.vue");
+const LivestockPerformanceView = () => import("@/views/LivestockPerformanceView.vue");
+const LivestockBatchesView = () => import("@/views/LivestockBatchesView.vue");
+const LivestockBatchView = () => import("@/views/LivestockBatchView.vue");
 
 export const router = createRouter({
   routes: [
@@ -60,6 +64,34 @@ export const router = createRouter({
       beforeEnter: authGuard,
       meta: { feature: FEATURES.refund },
       component: RefundsView,
+    },
+    {
+      path: "/livestock",
+      name: "LivestockFarm",
+      beforeEnter: authGuard,
+      meta: { feature: FEATURES.livestock },
+      component: LivestockFarmView,
+    },
+    {
+      path: "/livestock/performance",
+      name: "LivestockPerformance",
+      beforeEnter: authGuard,
+      meta: { feature: FEATURES.livestock },
+      component: LivestockPerformanceView,
+    },
+    {
+      path: "/livestock/batches",
+      name: "LivestockBatches",
+      beforeEnter: authGuard,
+      meta: { feature: FEATURES.livestock },
+      component: LivestockBatchesView,
+    },
+    {
+      path: "/livestock/batches/:batch",
+      name: "LivestockBatch",
+      beforeEnter: authGuard,
+      meta: { feature: FEATURES.livestock },
+      component: LivestockBatchView,
     },
     {
       path: "/:pathMatch(.*)*",

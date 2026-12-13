@@ -36,7 +36,7 @@ import {
     type ChartOptions,
 } from "chart.js";
 import { getChartJsColor } from "@/utils/ChartJsColors";
-import { useColorMode } from "@vueuse/core";
+import { useIsDark } from "@/composables/useIsDark";
 import { computed } from "vue";
 
 // Register the required Chart.js components
@@ -67,7 +67,7 @@ export interface ToolTipLabel {
     [key: string]: string;
 }
 
-const colorMode = useColorMode();
+const isDark = useIsDark();
 const props = defineProps<CardBubbleChartProps>();
 
 const chartData = computed(() => {
@@ -103,11 +103,11 @@ const chartOptions = computed<ChartOptions<"bubble">>(() => ({
             type: "linear",
             title: {
                 display: true,
-                color: colorMode.value === "dark" ? "#fff" : "#000",
+                color: isDark.value ? "#fff" : "#000",
                 text: props.labels.x,
             },
             ticks: {
-                color: colorMode.value === "dark" ? "#fff" : "#000",
+                color: isDark.value ? "#fff" : "#000",
             },
             grid: {
                 display: true,
@@ -116,11 +116,11 @@ const chartOptions = computed<ChartOptions<"bubble">>(() => ({
         y: {
             title: {
                 display: true,
-                color: colorMode.value === "dark" ? "#fff" : "#000",
+                color: isDark.value ? "#fff" : "#000",
                 text: props.labels.y,
             },
             ticks: {
-                color: colorMode.value === "dark" ? "#fff" : "#000",
+                color: isDark.value ? "#fff" : "#000",
             },
             grid: {
                 display: true,
@@ -130,7 +130,7 @@ const chartOptions = computed<ChartOptions<"bubble">>(() => ({
     plugins: {
         legend: {
             labels: {
-                color: colorMode.value === "dark" ? "#fff" : "#000",
+                color: isDark.value ? "#fff" : "#000",
             },
         },
         tooltip: {

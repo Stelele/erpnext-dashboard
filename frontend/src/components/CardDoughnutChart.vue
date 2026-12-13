@@ -36,7 +36,7 @@ import {
     Colors,
 } from "chart.js";
 import { getChartJsColor } from "@/utils/ChartJsColors";
-import { useColorMode } from "@vueuse/core";
+import { useIsDark } from "@/composables/useIsDark";
 
 ChartJS.register(ArcElement, Tooltip, Legend, Colors);
 
@@ -57,10 +57,10 @@ export interface DoughnutChartDataSet {
 }
 
 const props = defineProps<DoughnutChartProps>();
-const colorMode = useColorMode();
+const isDark = useIsDark();
 
 const neutral900 = computed(() =>
-    colorMode.value === "dark" ? "#0f172b" : "#dcdfe3" ,
+    isDark.value ? "#0f172b" : "#dcdfe3",
 );
 
 const chartData = computed<ChartData<"doughnut">>(() => {
@@ -78,7 +78,7 @@ const chartData = computed<ChartData<"doughnut">>(() => {
             label: dataSet.label,
             data: dataSet.data,
             backgroundColor: dataSet.data.map((_, idx) => getChartJsColor(idx)),
-            borderColor: colorMode.value === "dark" ? neutral900.value : undefined,
+            borderColor: isDark.value ? neutral900.value : undefined,
         });
     }
 
@@ -94,7 +94,7 @@ const chartOptions = computed<ChartOptions<"doughnut">>(() => ({
     plugins: {
         legend: {
             labels: {
-                color: colorMode.value === "dark" ? "#fff" : "#000",
+                color: isDark.value ? "#fff" : "#000",
             },
         },
     },

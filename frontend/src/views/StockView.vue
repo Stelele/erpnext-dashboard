@@ -18,11 +18,12 @@
                 </template>
             </UModal>
             <UModal
-                v-model:open="openPurchase"
-                title="Quick Purchase Entry"
+                :open="openPurchase"
+                :title="purchaseKind === 'livestock' ? 'Livestock Purchase' : 'Quick Purchase Entry'"
                 :dismissible="false"
                 :fullscreen="isMobile"
-                :ui="{ content: 'sm:max-w-2xl' }"
+                :ui="{ content: purchaseKind === 'livestock' ? 'sm:max-w-3xl' : 'sm:max-w-2xl' }"
+                @update:open="onPurchaseOpenChange"
             >
                 <UButton
                     trailing-icon="i-lucide-shopping-cart"
@@ -30,7 +31,35 @@
                     >Quick Purchase</UButton
                 >
                 <template #body>
-                    <PurchaseForm :loading="purchaseLoading" @on-submit="onPurchaseSubmit" />
+                    <div v-if="!purchaseKind" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <UButton
+                            size="xl"
+                            variant="subtle"
+                            icon="i-lucide-bird"
+                            class="justify-center py-6"
+                            @click="purchaseKind = 'livestock'"
+                            >Livestock</UButton
+                        >
+                        <UButton
+                            size="xl"
+                            variant="subtle"
+                            color="neutral"
+                            icon="i-lucide-package"
+                            class="justify-center py-6"
+                            @click="purchaseKind = 'general'"
+                            >General</UButton
+                        >
+                        <p class="sm:col-span-2 text-sm text-muted">
+                            Livestock: chicks, feed and medicine charged to a batch. General:
+                            everything else.
+                        </p>
+                    </div>
+                    <LivestockPurchaseForm
+                        v-else-if="purchaseKind === 'livestock'"
+                        @done="onLivestockPurchased"
+                        @update:busy="livestockPurchaseBusy = $event"
+                    />
+                    <PurchaseForm v-else :loading="purchaseLoading" @on-submit="onPurchaseSubmit" />
                 </template>
             </UModal>
         </div>
@@ -80,12 +109,17 @@
 import type { NumberCardProps } from "@/components/NumberCard.vue";
 import DashboardLayout from "@/layouts/DashboardLayout.vue";
 import PurchaseForm from "@/components/PurchaseForm.vue";
+import LivestockPurchaseForm from "@/components/livestock/LivestockPurchaseForm.vue";
 import StockReconciliationModal from "@/components/StockReconciliationModal.vue";
 import DisableItemConfirmModal from "@/components/DisableItemConfirmModal.vue";
 import { useDataStore } from "@/stores/DataStore";
 import { useStockDataStore } from "@/stores/StockDataStore";
 import { useAuthStore } from "@/stores/AuthStore";
+import { useFeatureStore } from "@/stores/FeatureStore";
 import { ErpNextService } from "@/services/ErpNextService";
+import { FEATURES } from "@/constants/features";
+import type { LivestockPurchaseResult } from "@/types/Livestock";
+import { clearLivestockCache } from "@/composables/useLivestockLoad";
 import { ref, computed, onMounted, onUnmounted, watch } from "vue";
 import { useToast } from "@nuxt/ui/composables";
 
@@ -93,7 +127,31 @@ const dataStore = useDataStore();
 const stockDataStore = useStockDataStore();
 const authStore = useAuthStore();
 
+const featureStore = useFeatureStore();
 const openPurchase = ref(false);
+// A livestock company first picks the kind of purchase; everyone else goes straight to General.
+const purchaseKind = ref<"livestock" | "general" | null>(null);
+const livestockPurchaseBusy = ref(false);
+
+function onPurchaseOpenChange(open: boolean) {
+    if (!open && (purchaseLoading.value || livestockPurchaseBusy.value)) return;
+    if (open) {
+        purchaseKind.value = featureStore.hasFeature(FEATURES.livestock) ? null : "general";
+    }
+    openPurchase.value = open;
+}
+
+function onLivestockPurchased(result: LivestockPurchaseResult) {
+    openPurchase.value = false;
+    clearLivestockCache();
+    dataStore.update();
+    toast.add({
+        title: result.batch
+            ? `Purchase submitted: batch ${result.batch} started`
+            : `Purchase submitted: PI ${result.purchase_invoice}`,
+        color: "success",
+    });
+}
 const isMobile = ref(false);
 const openReconciliation = ref(false);
 const reconciliationLoading = ref(false);
