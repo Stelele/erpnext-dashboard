@@ -27,7 +27,7 @@ const props = defineProps<{ max?: string; disabled?: boolean }>();
 const open = ref(false);
 
 const calendarValue = computed<CalendarDate | undefined>({
-    get: () => (model.value ? markRaw(parseDate(model.value)) : undefined),
+    get: () => parsed(model.value),
     set: (value) => {
         if (!value) return;
         model.value = value.toString();
@@ -35,6 +35,16 @@ const calendarValue = computed<CalendarDate | undefined>({
     },
 });
 
-const maxValue = computed(() => (props.max ? markRaw(parseDate(props.max)) : undefined));
-const display = computed(() => (model.value ? moment(model.value).format("DD MMM YYYY") : "Pick a date"));
+const maxValue = computed(() => parsed(props.max));
+const display = computed(() => (parsed(model.value) ? moment(model.value).format("DD MMM YYYY") : "Pick a date"));
+
+/** A malformed date shows as unpicked instead of throwing while the form renders. */
+function parsed(iso: string | undefined): CalendarDate | undefined {
+    if (!iso) return undefined;
+    try {
+        return markRaw(parseDate(iso));
+    } catch {
+        return undefined;
+    }
+}
 </script>

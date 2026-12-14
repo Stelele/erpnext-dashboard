@@ -175,7 +175,6 @@ export interface PurchaseBatchOption {
   batch: string;
   week: number;
   location: string;
-  label: string;
 }
 
 export interface LivestockPurchaseRow {
