@@ -2,6 +2,8 @@ import type { AxiosInstance } from "axios";
 import type {
   BatchDetail,
   BatchesInPeriod,
+  BirdPrice,
+  BirdPrices,
   FarmOverview,
   LivestockBatch,
   LivestockGrouping,
@@ -89,6 +91,15 @@ export class LivestockService {
 
   public confirmMove(args: { batch: string; posting_date: string; key: string; side?: string }): Promise<LivestockBatch> {
     return this.post(`${DASHBOARD}.confirm_move`, { ...args });
+  }
+
+  /** The selling price of each bird the company sells, on the price list the till reads. */
+  public birdPrices(): Promise<BirdPrices> {
+    return this.get(`${DASHBOARD}.bird_prices`, { company: this.company });
+  }
+
+  public setBirdPrice(itemCode: string, rate: number): Promise<BirdPrice> {
+    return this.post(`${DASHBOARD}.set_bird_price`, { company: this.company, item_code: itemCode, rate });
   }
 
   public purchaseItems(): Promise<LivestockPurchaseItem[]> {
