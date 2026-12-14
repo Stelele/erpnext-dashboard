@@ -23,13 +23,7 @@
                     />
                 </UFormField>
                 <UFormField label="Date" required>
-                    <UInput
-                        v-model="postingDate"
-                        type="date"
-                        :max="today"
-                        class="w-full"
-                        :disabled="saving"
-                    />
+                    <LivestockDateField v-model="postingDate" :max="today" :disabled="saving" />
                 </UFormField>
                 <UFormField label="Reason">
                     <UInput
@@ -74,6 +68,7 @@ import type { LivestockBatch } from "@/types/Livestock";
 import { LivestockService } from "@/services/LivestockService";
 import { extractFrappeMessage } from "@/utils/FrappeError";
 import { formatNumber } from "@/utils/FormatNumber";
+import LivestockDateField from "@/components/livestock/LivestockDateField.vue";
 import { newActionKey } from "@/utils/LivestockFormat";
 
 const props = defineProps<{ batch: string; alive: number }>();

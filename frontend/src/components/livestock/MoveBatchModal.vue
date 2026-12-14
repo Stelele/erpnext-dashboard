@@ -70,13 +70,7 @@
                     </template>
                 </div>
                 <UFormField label="Date" required>
-                    <UInput
-                        v-model="postingDate"
-                        type="date"
-                        :max="today"
-                        class="w-full"
-                        :disabled="saving"
-                    />
+                    <LivestockDateField v-model="postingDate" :max="today" :disabled="saving" />
                 </UFormField>
                 <template v-if="preview.next_role">
                     <UFormField
@@ -134,6 +128,7 @@ import type { LivestockBatch, MovePreview } from "@/types/Livestock";
 import { LivestockService } from "@/services/LivestockService";
 import { extractFrappeMessage } from "@/utils/FrappeError";
 import { formatNumber } from "@/utils/FormatNumber";
+import LivestockDateField from "@/components/livestock/LivestockDateField.vue";
 import { newActionKey, shortDate } from "@/utils/LivestockFormat";
 
 const props = defineProps<{ batch: string; to: string }>();

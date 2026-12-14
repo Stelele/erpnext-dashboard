@@ -14,13 +14,7 @@
             </p>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <UFormField label="Invoice Date" required>
-                    <UInput
-                        v-model="invoiceDate"
-                        type="date"
-                        :max="today"
-                        class="w-full"
-                        :disabled="busy"
-                    />
+                    <LivestockDateField v-model="invoiceDate" :max="today" :disabled="busy" />
                 </UFormField>
                 <UFormField label="Supplier" required>
                     <USelectMenu
@@ -71,69 +65,77 @@
                 <div
                     v-for="(row, idx) in rows"
                     :key="row.id"
-                    class="grid grid-cols-2 md:grid-cols-[2fr_1fr_1fr_2fr_auto] gap-2 items-end border border-default rounded-md p-2 md:border-0 md:p-0"
+                    class="rounded-md border border-default p-3 space-y-3"
                 >
-                    <UFormField :label="idx === 0 ? 'Item' : undefined" class="col-span-2 md:col-span-1">
-                        <USelectMenu
-                            v-model="row.item_code"
-                            :items="itemOptions"
-                            value-key="value"
-                            label-key="label"
-                            description-key="description"
-                            placeholder="Chicks, feed or medicine..."
-                            class="w-full"
-                            :loading="loadingLists"
-                            :disabled="busy"
-                            @update:model-value="onItemPicked(row)"
-                        />
-                    </UFormField>
-                    <UFormField :label="idx === 0 ? 'Qty' : undefined">
-                        <UInput
-                            v-model.number="row.qty"
-                            type="number"
-                            :min="0"
-                            :step="kindOf(row) === 'chicks' ? 1 : 0.01"
-                            class="w-full"
-                            :disabled="busy"
-                        />
-                    </UFormField>
-                    <UFormField :label="idx === 0 ? 'Rate' : undefined">
-                        <UInput
-                            v-model.number="row.rate"
-                            type="number"
-                            :min="0"
-                            :step="0.01"
-                            class="w-full"
-                            :disabled="busy"
-                        />
-                    </UFormField>
-                    <UFormField
-                        :label="idx === 0 ? 'Batch' : undefined"
-                        class="col-span-2 md:col-span-1"
-                    >
-                        <USelect
+                    <div class="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_6rem_7rem] gap-3">
+                        <UFormField label="Item" class="col-span-2 sm:col-span-1">
+                            <USelectMenu
+                                v-model="row.item_code"
+                                :items="itemOptions"
+                                value-key="value"
+                                label-key="label"
+                                description-key="description"
+                                placeholder="Chicks, feed or medicine..."
+                                class="w-full"
+                                :loading="loadingLists"
+                                :disabled="busy"
+                                @update:model-value="onItemPicked(row)"
+                            />
+                        </UFormField>
+                        <UFormField label="Qty">
+                            <UInput
+                                v-model.number="row.qty"
+                                type="number"
+                                :min="0"
+                                :step="kindOf(row) === 'chicks' ? 1 : 0.01"
+                                class="w-full"
+                                :disabled="busy"
+                            />
+                        </UFormField>
+                        <UFormField label="Rate">
+                            <UInput
+                                v-model.number="row.rate"
+                                type="number"
+                                :min="0"
+                                :step="0.01"
+                                class="w-full"
+                                :disabled="busy"
+                            />
+                        </UFormField>
+                    </div>
+                    <div class="flex items-end gap-3">
+                        <UFormField
                             v-if="!hasChicks && kindOf(row) === 'input'"
-                            v-model="row.batch"
-                            :items="batchOptions"
-                            value-key="value"
-                            label-key="label"
-                            placeholder="Charge to batch..."
-                            class="w-full"
-                            :disabled="busy"
+                            label="Charge to batch"
+                            class="flex-1 min-w-0"
+                        >
+                            <USelectMenu
+                                v-model="row.batch"
+                                :items="batchOptions"
+                                value-key="value"
+                                label-key="label"
+                                description-key="description"
+                                placeholder="Pick a batch..."
+                                class="w-full"
+                                :disabled="busy"
+                            />
+                        </UFormField>
+                        <p v-else class="flex-1 min-w-0 text-sm text-muted">
+                            {{ rowNote(row) }}
+                        </p>
+                        <span class="text-sm font-medium shrink-0 pb-1.5">
+                            {{ formatNumber((row.qty || 0) * (row.rate || 0), "decimal") }}
+                        </span>
+                        <UButton
+                            color="error"
+                            variant="ghost"
+                            icon="i-lucide-trash-2"
+                            size="sm"
+                            aria-label="Remove item"
+                            :disabled="busy || rows.length === 1"
+                            @click="removeRow(idx)"
                         />
-                        <div v-else class="h-8 flex items-center text-xs text-muted px-1">
-                            {{ kindOf(row) === "chicks" ? "Starts a new batch" : kindOf(row) ? "New batch" : "" }}
-                        </div>
-                    </UFormField>
-                    <UButton
-                        color="error"
-                        variant="ghost"
-                        icon="i-lucide-x"
-                        size="sm"
-                        class="justify-self-end"
-                        :disabled="busy || rows.length === 1"
-                        @click="removeRow(idx)"
-                    />
+                    </div>
                 </div>
                 <p v-if="hasChicks" class="text-sm text-muted">
                     Feed and medicine on this purchase will be charged to the new batch these chicks
@@ -221,6 +223,7 @@ import type {
     PurchaseBatchOption,
 } from "@/types/Livestock";
 import CreateSupplierModal from "@/components/CreateSupplierModal.vue";
+import LivestockDateField from "@/components/livestock/LivestockDateField.vue";
 import { ErpNextService, type SupplierOption } from "@/services/ErpNextService";
 import { LivestockService } from "@/services/LivestockService";
 import { extractFrappeMessage } from "@/utils/FrappeError";
@@ -315,7 +318,9 @@ const itemOptions = computed(() =>
     })),
 );
 
-const batchOptions = computed(() => batches.value.map((b) => ({ value: b.batch, label: b.label })));
+const batchOptions = computed(() =>
+    batches.value.map((b) => ({ value: b.batch, label: b.batch, description: `Week ${b.week} · ${b.location}` })),
+);
 
 function kindOf(row: Row): "chicks" | "input" | undefined {
     return items.value.find((i) => i.item_code === row.item_code)?.kind;
@@ -327,6 +332,13 @@ function onItemPicked(row: Row) {
     row.pricedFor = row.item_code;
     const rate = items.value.find((i) => i.item_code === row.item_code)?.buying_rate;
     if (rate != null) row.rate = rate;
+}
+
+function rowNote(row: Row): string {
+    const kind = kindOf(row);
+    if (kind === "chicks") return "Starts a new batch";
+    if (kind === "input") return "Charged to the new batch";
+    return "";
 }
 
 function itemName(row: Row): string {
