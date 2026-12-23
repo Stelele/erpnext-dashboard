@@ -21,7 +21,7 @@ Api/
 - **Framework**: ASP.NET Core
 - **ORM**: Entity Framework Core 9
 - **Database**: PostgreSQL (via Npgsql)
-- **CQRS**: MediatR
+- **CQRS**: Shared.Mediator (in-repo library)
 - **API Docs**: Scalar (OpenAPI)
 - **Auth**: Session-based (email + password) with Bearer session token
 
@@ -62,7 +62,6 @@ cd Host
 dotnet user-secrets set "ConnectionStrings:Postgres" "Host=localhost;Database=dashboard;Username=postgres;Password=postgres"
 dotnet user-secrets set "Email:Smtp:Host" "smtp.example.com"
 dotnet user-secrets set "Email:Smtp:Password" "your-smtp-password"
-dotnet user-secrets set "MediatR:LicenseKey" "your-mediatr-key"
 ```
 
 ## Running Locally

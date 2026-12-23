@@ -1,7 +1,7 @@
 using Application.Requests;
 using Application.DTOs;
 using Application.Sites;
-using MediatR;
+using Shared.Mediator;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 

@@ -1,7 +1,7 @@
 using Application.Abstractions;
 using Infrastructure.Email;
 using Infrastructure.Models;
-using MediatR;
+using Shared.Mediator;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;

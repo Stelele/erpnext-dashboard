@@ -1,7 +1,7 @@
 using Domain.Users;
 using Infrastructure.Models;
 using Infrastructure.Persistence;
-using MediatR;
+using Shared.Mediator;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -164,7 +164,7 @@ public class AdminSeederTests
     }
 }
 
-public class NoopPublisher : MediatR.IPublisher
+public class NoopPublisher : IPublisher
 {
     public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default)
         where TNotification : INotification => Task.CompletedTask;

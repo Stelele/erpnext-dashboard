@@ -1,5 +1,5 @@
 using Application.Users;
-using MediatR;
+using Shared.Mediator;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Primitives;
 
@@ -23,7 +23,7 @@ public class CachePipelineBehavior<TRequest, TResponse>(
             if (cache.TryGetValue<TResponse>(key, out var cached) && cached is not null)
                 return cached;
 
-            var result = await next();
+            var result = await next(ct);
             if (result is not null)
             {
                 var options = new MemoryCacheEntryOptions()
@@ -35,7 +35,7 @@ public class CachePipelineBehavior<TRequest, TResponse>(
             return result;
         }
 
-        var commandResult = await next();
+        var commandResult = await next(ct);
         foreach (var attr in typeof(TRequest).GetCustomAttributes(typeof(InvalidateCacheAttribute), false))
         {
             tokenStore.Invalidate(((InvalidateCacheAttribute)attr).Category);

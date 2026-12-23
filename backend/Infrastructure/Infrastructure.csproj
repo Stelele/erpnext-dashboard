@@ -14,7 +14,6 @@
 	  <PackageReference Include="AWSSDK.S3" Version="3.7.401" />
 	  <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.11" />
 	  <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.11" />
-	  <PackageReference Include="MediatR" Version="14.0.0" />
 	  <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.11" />
 	  <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.11">
 	    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

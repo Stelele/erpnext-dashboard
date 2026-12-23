@@ -33,7 +33,6 @@ public class IntegrationTestFactory : WebApplicationFactory<Program>
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["App:FrontendUrl"] = "http://localhost:5173",
-                ["MediatR:LicenseKey"] = "",
                 ["ConnectionStrings:Sqlite"] = "Data Source=:memory:",
                 ["RateLimiting:Auth:PermitLimit"] = "10000",
                 ["RateLimiting:Auth:WindowSeconds"] = "60"

@@ -1,4 +1,4 @@
-using MediatR;
+using Shared.Mediator;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;

@@ -1,4 +1,4 @@
-﻿using MediatR;
+﻿using Shared.Mediator;
 
 namespace Domain.Abstractions;
 

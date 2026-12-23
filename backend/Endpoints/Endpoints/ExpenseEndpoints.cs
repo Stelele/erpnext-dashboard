@@ -2,7 +2,7 @@ using Application.Requests;
 using Application.CompanyExpenseMappings;
 using Application.DTOs;
 using Application.ExpenseTypes;
-using MediatR;
+using Shared.Mediator;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;

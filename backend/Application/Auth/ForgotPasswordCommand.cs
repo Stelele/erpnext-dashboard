@@ -1,6 +1,6 @@
 using Application.Abstractions;
 using FluentValidation;
-using MediatR;
+using Shared.Mediator;
 
 namespace Application.Auth;
 
