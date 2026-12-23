@@ -114,6 +114,30 @@ public class MediatorTests
         Assert.True(tokenWasReplaced);
     }
 
+    [Fact]
+    public async Task Send_with_covariant_response_type_fails_with_missing_handler_not_invalid_cast()
+    {
+        using var provider = BuildMediator();
+        using var scope = provider.CreateScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<ISender>();
+
+        // Populate the wrapper cache for (PingRequest, string) first.
+        Assert.Equal("pong:x", await mediator.Send(new PingRequest("x")));
+
+        // IRequest<out TResponse> is covariant, so this compiles; there is no
+        // IRequestHandler<PingRequest, object> registered.
+        await Assert.ThrowsAsync<InvalidOperationException>(() => mediator.Send<object>(new PingRequest("x")));
+    }
+
+    [Fact]
+    public void AddOpenBehavior_rejects_closed_generic_types()
+    {
+        var services = new ServiceCollection();
+
+        Assert.Throws<InvalidOperationException>(() =>
+            services.AddMediator(cfg => cfg.AddOpenBehavior(typeof(TraceBehaviorA<TraceRequest, string>))));
+    }
+
     // ---- handlers and requests used by the tests ----
 
     public sealed record PingRequest(string Payload) : IRequest<string>;

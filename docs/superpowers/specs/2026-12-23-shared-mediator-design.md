@@ -164,8 +164,19 @@ no handler registered ──► InvalidOperationException
 - New unit tests: send with response · send without response · pipeline order ·
   notification fan-out order · missing handler throws · behaviour can override the token
 
-## Review adjudication (OCR, 2026-12-23)
+## Review adjudication (OCR)
+
+Round 1 (local review, 2026-12-23):
 
 | Finding | Disposition |
 |---|---|
-| `t == default ? cancellationToken : t` prevents a behaviour from deliberately passing `CancellationToken.None` to `next()` | **Not fixed.** Matches MediatR 12.5.0 exactly (`RequestHandlerWrapper.cs`). `CachePipelineBehavior` calls `next()` with no token, so removing the fallback would silently drop the request token there. Allowing an explicit `None` needs a nullable-token delegate, which changes the API for every behaviour — out of scope. |
+| `t == default ? cancellationToken : t` prevents a behaviour from deliberately passing `CancellationToken.None` to `next()` | **Not fixed.** Matches MediatR 12.5.0 exactly (`RequestHandlerWrapper.cs`). Allowing an explicit `None` needs a nullable-token delegate, which changes the API for every behaviour — out of scope. |
+
+Round 2 (PR #18 review):
+
+| Finding | Disposition |
+|---|---|
+| `RequestHandlers` cache keyed only by request runtime type; wrapper is bound to a `TResponse` or void shape | **Fixed.** Generic wrappers are cached by `(requestType, responseType)`; void requests use a separate cache. Covered by a covariance test. |
+| `AddOpenBehavior` accepts a closed generic type | **Fixed.** Guard now requires `IsGenericTypeDefinition`. Covered by a test. |
+| `CachePipelineBehavior` does not forward `ct` to `next()` (two call sites) | **Fixed.** Both call sites pass `ct` explicitly. |
+| `t == default ? cancellationToken : t` (repeated) | **Not fixed**, same reason as round 1. The behaviour now forwards `ct`, so the practical cancellation concern is addressed without changing the delegate semantics. |

@@ -8,7 +8,8 @@ namespace Shared.Mediator;
 /// </summary>
 public sealed class Mediator(IServiceProvider serviceProvider) : IMediator
 {
-    private static readonly ConcurrentDictionary<Type, RequestHandlerBase> RequestHandlers = new();
+    private static readonly ConcurrentDictionary<(Type RequestType, Type ResponseType), RequestHandlerBase> RequestHandlers = new();
+    private static readonly ConcurrentDictionary<Type, RequestHandlerBase> VoidRequestHandlers = new();
     private static readonly ConcurrentDictionary<Type, NotificationHandlerWrapper> NotificationHandlers = new();
 
     private readonly IServiceProvider _serviceProvider = serviceProvider;
@@ -17,12 +18,11 @@ public sealed class Mediator(IServiceProvider serviceProvider) : IMediator
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        var handler = (RequestHandlerWrapper<TResponse>)RequestHandlers.GetOrAdd(request.GetType(), static requestType =>
-        {
-            var wrapperType = typeof(RequestHandlerWrapperImpl<,>).MakeGenericType(requestType, typeof(TResponse));
-            return (RequestHandlerBase)(Activator.CreateInstance(wrapperType)
-                ?? throw new InvalidOperationException($"Could not create wrapper type for {requestType}"));
-        });
+        var handler = (RequestHandlerWrapper<TResponse>)RequestHandlers.GetOrAdd(
+            (request.GetType(), typeof(TResponse)),
+            static key => CreateWrapper(
+                typeof(RequestHandlerWrapperImpl<,>).MakeGenericType(key.RequestType, key.ResponseType),
+                key.RequestType));
 
         return handler.Handle(request, _serviceProvider, cancellationToken);
     }
@@ -32,12 +32,11 @@ public sealed class Mediator(IServiceProvider serviceProvider) : IMediator
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        var handler = (RequestHandlerWrapper)RequestHandlers.GetOrAdd(request.GetType(), static requestType =>
-        {
-            var wrapperType = typeof(RequestHandlerWrapperImpl<>).MakeGenericType(requestType);
-            return (RequestHandlerBase)(Activator.CreateInstance(wrapperType)
-                ?? throw new InvalidOperationException($"Could not create wrapper type for {requestType}"));
-        });
+        var handler = (RequestHandlerWrapper)VoidRequestHandlers.GetOrAdd(
+            request.GetType(),
+            static requestType => CreateWrapper(
+                typeof(RequestHandlerWrapperImpl<>).MakeGenericType(requestType),
+                requestType));
 
         return handler.Handle(request, _serviceProvider, cancellationToken);
     }
@@ -46,33 +45,40 @@ public sealed class Mediator(IServiceProvider serviceProvider) : IMediator
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        var handler = RequestHandlers.GetOrAdd(request.GetType(), static requestType =>
+        var requestType = request.GetType();
+        var requestInterfaceType = requestType.GetInterfaces()
+            .FirstOrDefault(static i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IRequest<>));
+
+        if (requestInterfaceType is null)
         {
-            Type wrapperType;
+            if (!typeof(IRequest).IsAssignableFrom(requestType))
+                throw new ArgumentException($"{requestType.Name} does not implement {nameof(IRequest)}", nameof(request));
 
-            var requestInterfaceType = requestType.GetInterfaces()
-                .FirstOrDefault(static i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IRequest<>));
+            var voidHandler = (RequestHandlerWrapper)VoidRequestHandlers.GetOrAdd(
+                requestType,
+                static type => CreateWrapper(
+                    typeof(RequestHandlerWrapperImpl<>).MakeGenericType(type),
+                    type));
 
-            if (requestInterfaceType is null)
-            {
-                requestInterfaceType = requestType.GetInterfaces().FirstOrDefault(static i => i == typeof(IRequest));
-                if (requestInterfaceType is null)
-                    throw new ArgumentException($"{requestType.Name} does not implement {nameof(IRequest)}", nameof(request));
+            return AwaitAsObject(voidHandler.Handle((IRequest)request, _serviceProvider, cancellationToken));
+        }
 
-                wrapperType = typeof(RequestHandlerWrapperImpl<>).MakeGenericType(requestType);
-            }
-            else
-            {
-                var responseType = requestInterfaceType.GetGenericArguments()[0];
-                wrapperType = typeof(RequestHandlerWrapperImpl<,>).MakeGenericType(requestType, responseType);
-            }
-
-            return (RequestHandlerBase)(Activator.CreateInstance(wrapperType)
-                ?? throw new InvalidOperationException($"Could not create wrapper for type {requestType}"));
-        });
+        var responseType = requestInterfaceType.GetGenericArguments()[0];
+        var handler = RequestHandlers.GetOrAdd(
+            (requestType, responseType),
+            static key => CreateWrapper(
+                typeof(RequestHandlerWrapperImpl<,>).MakeGenericType(key.RequestType, key.ResponseType),
+                key.RequestType));
 
         return handler.Handle(request, _serviceProvider, cancellationToken);
     }
+
+    private static RequestHandlerBase CreateWrapper(Type wrapperType, Type requestType) =>
+        (RequestHandlerBase)(Activator.CreateInstance(wrapperType)
+            ?? throw new InvalidOperationException($"Could not create wrapper type for {requestType}"));
+
+    private static async Task<object?> AwaitAsObject(Task<Unit> task) =>
+        await task.ConfigureAwait(false);
 
     public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default)
         where TNotification : INotification

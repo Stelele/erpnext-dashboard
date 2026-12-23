@@ -28,8 +28,8 @@ public sealed class MediatorConfiguration
     /// <summary>Register an open generic behaviour against <see cref="IPipelineBehavior{TRequest,TResponse}"/>.</summary>
     public MediatorConfiguration AddOpenBehavior(Type openBehaviorType, ServiceLifetime serviceLifetime = ServiceLifetime.Transient)
     {
-        if (!openBehaviorType.IsGenericType)
-            throw new InvalidOperationException($"{openBehaviorType.Name} must be generic");
+        if (!openBehaviorType.IsGenericTypeDefinition)
+            throw new InvalidOperationException($"{openBehaviorType.Name} must be an open generic type");
 
         var implementedOpenBehaviorInterfaces = openBehaviorType.GetInterfaces()
             .Where(i => i.IsGenericType)
