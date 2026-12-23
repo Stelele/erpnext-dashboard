@@ -47,7 +47,7 @@ njeremoto-dashboard/
      cd backend/Api/Host
      dotnet user-secrets set "ConnectionStrings:Postgres" "Host=localhost;Database=dashboard;Username=postgres;Password=postgres"
      ```
-   - Add SMTP credentials and MediatR license key
+   - Add SMTP credentials
 
 3. **Run the backend:**
    ```bash

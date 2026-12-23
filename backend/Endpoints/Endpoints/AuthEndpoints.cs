@@ -3,7 +3,7 @@ using Application.DTOs;
 using Application.Requests;
 using Application.Users;
 using Api.Authentication;
-using MediatR;
+using Shared.Mediator;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 

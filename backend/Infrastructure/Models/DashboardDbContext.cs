@@ -6,7 +6,7 @@ using Domain.ExpenseTypes;
 using Domain.Features;
 using Domain.Sites;
 using Domain.Users;
-using MediatR;
+using Shared.Mediator;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Models;

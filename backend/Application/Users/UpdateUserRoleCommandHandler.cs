@@ -1,6 +1,6 @@
 using Application.Abstractions;
 using Infrastructure.Models;
-using MediatR;
+using Shared.Mediator;
 using Microsoft.EntityFrameworkCore;
 
 namespace Application.Users;

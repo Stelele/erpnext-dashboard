@@ -1,6 +1,6 @@
 ﻿using Application.Abstractions;
 using Application.Caching;
-using MediatR;
+using Shared.Mediator;
 
 namespace Application.Companies;
 

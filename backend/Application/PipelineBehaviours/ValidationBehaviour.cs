@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using MediatR;
+using Shared.Mediator;
 
 namespace Application.PipelineBehaviours;
 

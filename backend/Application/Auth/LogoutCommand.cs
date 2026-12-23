@@ -1,5 +1,5 @@
 using Application.Abstractions;
-using MediatR;
+using Shared.Mediator;
 
 namespace Application.Auth;
 

@@ -3,7 +3,7 @@ using Application.Caching;
 using Application.DTOs;
 using Application.Users;
 using Infrastructure.Models;
-using MediatR;
+using Shared.Mediator;
 using Microsoft.EntityFrameworkCore;
 
 namespace Application.CompanySettings;

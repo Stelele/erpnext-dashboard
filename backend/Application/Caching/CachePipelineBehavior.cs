@@ -1,5 +1,5 @@
 using Application.Users;
-using MediatR;
+using Shared.Mediator;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Primitives;
 

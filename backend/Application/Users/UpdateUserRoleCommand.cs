@@ -2,7 +2,7 @@ using Application.Abstractions;
 using Application.Caching;
 using Domain.Users;
 using FluentValidation;
-using MediatR;
+using Shared.Mediator;
 
 namespace Application.Users;
 

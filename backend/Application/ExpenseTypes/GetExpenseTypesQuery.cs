@@ -2,7 +2,7 @@ using Application.Abstractions;
 using Application.Caching;
 using Application.DTOs;
 using Infrastructure.Models;
-using MediatR;
+using Shared.Mediator;
 using Microsoft.EntityFrameworkCore;
 
 namespace Application.ExpenseTypes;
