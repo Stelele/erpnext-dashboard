@@ -89,6 +89,100 @@ public class SitesTests : IClassFixture<IntegrationTestFactory>
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    [Fact]
+    public async Task UpdateSite_UpdatesAllFields_AndInvalidatesCache()
+    {
+        await ResetAsync();
+        var siteId = await CreateSiteAsync("Original Name", "https://original.example.com");
+        await _client.GetAsync($"/sites/{siteId}");
+
+        var response = await _client.PutAsJsonAsync($"/sites/{siteId}", new
+        {
+            name = "Updated Name",
+            url = "https://updated.example.com",
+            description = "Updated description",
+            apiToken = "new-token"
+        });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        var getResponse = await _client.GetAsync($"/sites/{siteId}");
+        Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+        var site = await getResponse.Content.ReadFromJsonAsync<SiteResponse>();
+        Assert.NotNull(site);
+        Assert.Equal("Updated Name", site.Name);
+        Assert.Equal("https://updated.example.com", site.Url);
+        Assert.Equal("Updated description", site.Description);
+        Assert.Equal("new-token", site.ApiToken);
+    }
+
+    [Fact]
+    public async Task UpdateSite_KeepingOwnUrl_Returns204()
+    {
+        await ResetAsync();
+        var siteId = await CreateSiteAsync("Site One", "https://one.example.com");
+
+        var response = await _client.PutAsJsonAsync($"/sites/{siteId}", new
+        {
+            name = "Renamed",
+            url = "https://one.example.com",
+            description = "",
+            apiToken = "token"
+        });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task UpdateSite_Returns404_WhenNotFound()
+    {
+        await ResetAsync();
+        var response = await _client.PutAsJsonAsync($"/sites/{Guid.NewGuid()}", new
+        {
+            name = "Missing",
+            url = "https://missing.example.com",
+            description = "",
+            apiToken = "token"
+        });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task UpdateSite_WithInvalidUrl_Returns400()
+    {
+        await ResetAsync();
+        var siteId = await CreateSiteAsync("Site One", "https://one.example.com");
+
+        var response = await _client.PutAsJsonAsync($"/sites/{siteId}", new
+        {
+            name = "Site One",
+            url = "not-a-url",
+            description = "",
+            apiToken = "token"
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task UpdateSite_WithDuplicateUrl_Returns409()
+    {
+        await ResetAsync();
+        var firstId = await CreateSiteAsync("First", "https://first.example.com");
+        await CreateSiteAsync("Second", "https://second.example.com");
+
+        var response = await _client.PutAsJsonAsync($"/sites/{firstId}", new
+        {
+            name = "First",
+            url = "https://second.example.com",
+            description = "",
+            apiToken = "token"
+        });
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
     private async Task<Guid> CreateSiteAsync(string name, string url)
     {
         var request = new CreateSiteRequest(name, url, "", "token");
