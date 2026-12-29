@@ -59,6 +59,22 @@ public static class SitesEndpoints
          .WithTags(Tags.Sites)
          .RequireAuthorization(Permissions.CreateSites);
 
+        app.MapPut("/sites/{id:guid}", async (Guid id, UpdateSiteRequest request, ISender mediator) =>
+        {
+            var command = new UpdateSiteCommand(id, request.Name, request.Url, request.Description, request.ApiToken);
+            await mediator.Send(command);
+            return Results.NoContent();
+        })
+         .WithName("UpdateSite")
+         .WithDisplayName("UpdateSite")
+         .Accepts<UpdateSiteRequest>("application/json")
+         .Produces(StatusCodes.Status204NoContent)
+         .Produces(StatusCodes.Status400BadRequest)
+         .Produces(StatusCodes.Status404NotFound)
+         .Produces(StatusCodes.Status409Conflict)
+         .WithTags(Tags.Sites)
+         .RequireAuthorization(Permissions.UpdateSites);
+
         app.MapGet("/sites/{siteId:guid}/logo", async (
             Guid siteId,
             string? company,
